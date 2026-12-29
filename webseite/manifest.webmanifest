@@ -1,0 +1,14 @@
+{
+  "name": "Langzeitfoto aus dem Handyvideo",
+  "short_name": "Langzeitfoto",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b080a",
+  "theme_color": "#0b080a",
+  "icons": [
+    { "src": "bilder/icon_192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "bilder/icon_512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

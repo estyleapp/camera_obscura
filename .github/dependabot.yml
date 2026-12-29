@@ -1,0 +1,7 @@
+# Schlägt einmal im Monat neue Versionen der verwendeten GitHub Actions vor.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

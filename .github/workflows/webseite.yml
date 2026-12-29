@@ -1,0 +1,47 @@
+name: Webseite
+
+# Prüft die Seite bei jeder Änderung. Vom Zweig main aus wird sie danach veröffentlicht.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Dateien, Pfade und JavaScript prüfen
+        run: python3 pruefung/pruefe_seite.py webseite
+      - name: Seite für GitHub Pages packen
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: webseite
+
+  veroeffentlichen:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: pruefen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    # Nie zwei Veröffentlichungen gleichzeitig, eine laufende aber zu Ende bringen.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Auf GitHub Pages veröffentlichen
+        id: pages
+        uses: actions/deploy-pages@v5

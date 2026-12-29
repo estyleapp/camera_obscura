@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Langzeitfoto aus dem Handyvideo</title>
+<meta name="description" content="Aus einem normalen Handyvideo wird ein Langzeitfoto mit Lichtspuren. Probiere den Belichtungsregler aus und teste dein Handy.">
+<meta name="theme-color" content="#0b080a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="bilder/icon_192.png">
+<style>
+  :root { color-scheme: dark; --nacht: #0b080a; --schild: #00508a; --schild-tief: #003d6b; --weiss: #fff; --matt: #c9c2c0; --rot: #e5241b; --gold: #f3c877;
+    --din: "DIN Alternate", Bahnschrift, "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif; }
+  * { box-sizing: border-box; min-width: 0; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--nacht); color: var(--weiss); font: 17px/1.55 system-ui, Roboto, sans-serif; overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--din); font-weight: 700; line-height: 1.05; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(2.3rem, 5.2vw, 4.2rem); } h2 { font-size: clamp(1.8rem, 3.6vw, 2.9rem); } h3 { font-size: 1.3rem; }
+  p { margin: 0; max-width: 62ch; text-wrap: pretty; }
+  img, canvas, video { display: block; max-width: 100%; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .band { padding: clamp(48px, 7vw, 104px) max(5vw, 18px); }
+  .innen { max-width: 1160px; margin: 0 auto; }
+
+  /* Start */
+  .start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 44vw); min-height: min(100svh, 900px); }
+  .start .text { align-self: center; padding: 40px clamp(24px, 4vw, 64px) 40px max(5vw, 18px, (100vw - 1160px) / 2); display: grid; gap: 24px; }
+  .start .text > p { color: var(--matt); font-size: 1.12rem; }
+  .start .bild { position: relative; overflow: hidden; }
+  #spuren { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .start .bild::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--nacht), transparent 22%); pointer-events: none; }
+  .zeit { display: grid; gap: 4px; }
+  .zeit output { font: 700 clamp(2.4rem, 5vw, 3.6rem)/1 var(--din); font-variant-numeric: tabular-nums; }
+  .zeit small { font-size: .95rem; color: var(--matt); }
+  /* Die Reglerspur ist selbst eine Lichtspur */
+  #zeit { appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: grab; --p: 100%; }
+  #zeit::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6d0d09, var(--rot) 45%, var(--gold) 85%, #fff) 0 / var(--p) 100% no-repeat, #3a3133; }
+  #zeit::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6d0d09, var(--rot) 45%, var(--gold) 85%, #fff) 0 / var(--p) 100% no-repeat, #3a3133; }
+  #zeit::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px #fff3, 0 0 26px 6px #f3c87788; }
+  #zeit::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px #fff3, 0 0 26px 6px #f3c87788; }
+
+  .knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 24px; border: 2px solid #fff; border-radius: 10px; background: #fff; color: var(--schild-tief); font: 700 1.1rem/1.2 var(--din); text-decoration: none; cursor: pointer; }
+  .knopf:hover { background: #dcebf6; } .knopf.leise { background: none; color: #fff; } .knopf.leise:hover { background: #ffffff1f; }
+  .knopf:disabled { opacity: .5; cursor: not-allowed; }
+  .start .knopf { justify-self: start; }
+
+  /* Mond */
+  .mond { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .mond .text { display: grid; gap: 18px; } .mond .text p { color: var(--matt); }
+  .paar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  figure { margin: 0; } figure img { width: 100%; height: auto; } figcaption { padding-top: 10px; font-size: .95rem; color: var(--matt); } figcaption b { display: block; color: #fff; font: 700 1.15rem var(--din); }
+
+  /* Messung */
+  .messung { background: #eef0f1; color: #17191b; }
+  .messung .innen { display: grid; gap: 36px; } .messung p { color: #43494e; }
+  .kopf { display: grid; gap: 14px; }
+  .reihe { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 6px 28px; align-items: center; padding: 18px 0; border-top: 1px solid #c5cace; }
+  .balken { display: grid; gap: 6px; font-size: .95rem; font-variant-numeric: tabular-nums; }
+  .balken div { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .balken i { flex: 0 1 auto; height: 16px; min-width: 3px; background: #9aa3aa; } .balken .nach i { background: var(--rot); } .balken .nach { font-weight: 700; }
+
+  /* Aufnahme: wie ein Autobahnschild */
+  .aufnahme { background: var(--schild); }
+  .aufnahme .innen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .aufnahme .text { display: grid; gap: 20px; } .aufnahme ol { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; }
+  .geraet h3 { font-size: 1.6rem; } .geraet { background: var(--schild-tief); border: 3px solid #fff; border-radius: 18px; padding: 16px; display: grid; gap: 14px; }
+  #bild { display: none; width: 100%; max-height: 62svh; object-fit: contain; background: #001d33; border-radius: 8px; } .kamera-an #bild { display: block; }
+  #status { min-height: 3.1em; } .knoepfe { display: grid; gap: 10px; } #fertig { display: grid; gap: 10px; }
+  #aufnahme { background: var(--rot); border-color: #fff; color: #fff; } #aufnahme:hover { background: #c81a12; } #aufnahme.laeuft { background: #fff; color: #b3140d; }
+  #regler label { display: block; margin-top: 12px; } #regler input { width: 100%; height: 40px; accent-color: #fff; }
+  summary { cursor: pointer; padding: 10px 0; font: 700 1.1rem var(--din); } table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  td { padding: 8px 8px 8px 0; border-top: 1px solid #ffffff40; vertical-align: top; hyphens: auto; } td:first-child { width: 48%; }
+
+  footer { font-size: .95rem; color: var(--matt); } footer .innen { display: flex; flex-wrap: wrap; gap: 10px 48px; justify-content: space-between; }
+
+  @media (max-width: 760px) {
+    .start { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .start .bild { order: -1; height: 56svh; min-height: 320px; } .start .bild::after { background: linear-gradient(0deg, var(--nacht), transparent 26%); }
+    .start .text { max-width: none; padding: 4px 18px 44px; gap: 18px; }
+    .start .zeit { order: -1; }
+    .mond, .aufnahme .innen { grid-template-columns: minmax(0, 1fr); }
+    .reihe { grid-template-columns: minmax(0, 1fr); } .knopf { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+<section class="start">
+  <div class="text">
+    <h1>Aus einem Handyvideo wird ein Langzeitfoto</h1>
+    <p>Das Programm legt die Einzelbilder eines Videos übereinander. Aus fahrenden Autos werden Lichtspuren, ganz ohne Spezialkamera.</p>
+    <div class="zeit">
+      <label for="zeit">Belichtungszeit</label>
+      <output id="dauer" for="zeit">12,0 Sekunden</output>
+      <input id="zeit" type="range" min="0" max="12" step="0.05" value="12">
+      <small id="anzahl">239 Einzelbilder übereinander</small>
+    </div>
+    <a class="knopf leise" href="#aufnehmen">Handy testen</a>
+  </div>
+  <div class="bild"><canvas id="spuren" width="478" height="846" role="img" aria-label="Autobahn bei Nacht: Je länger die Belichtungszeit, desto mehr Lichtspuren ziehen sich über die Fahrbahn."></canvas></div>
+</section>
+
+<section class="band">
+  <div class="innen mond">
+    <div class="text">
+      <h2>Aus der Hand gefilmt, Bild für Bild ausgerichtet</h2>
+      <p>Ohne Stativ wackelt jedes Video. Deshalb sucht das Programm feste Punkte wie Laternen und Mond, misst die Bewegung und schiebt jedes Bild an die richtige Stelle.</p>
+      <p>Hier passten 55 von 197 Einzelbildern zusammen. In den übrigen war der Mond meist gar nicht oder nur verwischt zu sehen. Zusammengerechnet zeigen sie Wolken und eine Spiegelung, die im Einzelbild im Dunkeln verschwinden.</p>
+    </div>
+    <div class="paar">
+      <figure><img src="bilder/mond_einzelbild.webp" width="440" height="580" alt="Einzelbild: fast schwarze Nacht mit kleinem Mond"><figcaption><b>Ein Einzelbild</b>direkt aus dem Video</figcaption></figure>
+      <figure><img src="bilder/mond_langzeit.webp" width="440" height="580" alt="Langzeitbild: Wolken rund um den Mond, Lichter am Ufer und Spiegelung sind sichtbar"><figcaption><b>55 Bilder zusammen</b>ausgerichtet und aufgehellt</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band messung">
+  <div class="innen">
+    <div class="kopf">
+      <h2>Am Tag bleibt vom Wackeln fast nichts übrig</h2>
+      <p>Testvideos wurden künstlich und mit bekannter Bewegung verwackelt. Gemessen wurde, wie weit feste Punkte danach noch streuen.</p>
+    </div>
+    <div id="messwerte">
+      <div class="reihe"><h3>Tag, starkes Wackeln</h3><div class="balken"><div><i style="width:70%"></i>17,2 Pixel vorher</div><div class="nach"><i style="width:.2%"></i>0,04 Pixel nachher</div></div></div>
+      <div class="reihe"><h3>Nacht mit festen Lichtern, starkes Wackeln</h3><div class="balken"><div><i style="width:70%"></i>17,2 Pixel vorher</div><div class="nach"><i style="width:2.2%"></i>0,5 Pixel nachher</div></div></div>
+      <div class="reihe"><h3>Autobahn bei Nacht, mittleres Wackeln</h3><div class="balken"><div><i style="width:26.3%"></i>6,5 Pixel vorher</div><div class="nach"><i style="width:26.3%"></i>6,5 Pixel, noch ungelöst</div></div></div>
+    </div>
+    <p>Auf der nächtlichen Autobahn bewegt sich fast alles, was leuchtet. Dem Programm fehlt der feste Bezug. Der Bewegungssensor im Handy könnte ihn liefern, und genau das wird als Nächstes untersucht.</p>
+  </div>
+</section>
+
+<section class="band aufnahme" id="aufnehmen">
+  <div class="innen">
+    <div class="text">
+      <h2>Was kann dein Handy?</h2>
+      <p>Hier nimmst du Video und Bewegungssensor gleichzeitig auf. Du siehst auch, welche Kamerafunktionen dein Handy im Browser freigibt. Am besten klappt es mit Chrome auf Android.</p>
+      <ol>
+        <li>Suche dir am Tag ein festes Motiv mit vielen Details, zum Beispiel ein Bücherregal.</li>
+        <li>Filme etwa 15 Sekunden und wackle dabei leicht und unregelmäßig.</li>
+        <li>Speichere die Aufnahme. Es entstehen ein Video und eine Datei mit den Sensorwerten.</li>
+      </ol>
+      <p><strong>Deine Aufnahme bleibt auf deinem Gerät.</strong> Diese Seite lädt nichts hoch.</p>
+    </div>
+    <div class="geraet">
+      <h3>Aufnahme mit Sensor</h3>
+      <video id="bild" autoplay playsinline muted aria-label="Kamerabild"></video>
+      <div id="status" role="status">Der Browser fragt gleich, ob er die Kamera benutzen darf.</div>
+      <div class="knoepfe">
+        <button class="knopf" id="start">Kamera starten</button>
+        <button class="knopf" id="aufnahme" disabled hidden>Aufnahme starten</button>
+        <button class="knopf leise" id="sperren" disabled hidden>Fokus und Belichtung sperren</button>
+        <div id="fertig" hidden>
+          <button class="knopf" id="sichern">Auf dem Handy speichern</button>
+          <button class="knopf leise" id="senden" hidden>An den Mac senden</button>
+        </div>
+      </div>
+      <details id="technik" hidden>
+        <summary>Einstellungen und technische Werte</summary>
+        <div id="regler"></div>
+        <table id="faehig"></table>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="band"><div class="innen">
+  <p>Ein Projekt für Jugend forscht 2027.</p>
+  <p>Programm und Seite sind mit Unterstützung von KI (Claude) entstanden.</p>
+</div></footer>
+<script>
+{ // ---------- Belichtungsregler: 25 Zwischenstände des echten Langzeitbilds
+  const STUFEN = 25, SEKUNDEN = 12, BILDER_PRO_S = 239 / 12;
+  const flaeche = document.getElementById('spuren'), stift = flaeche.getContext('2d'), regler = document.getElementById('zeit');
+  const bilder = Array.from({ length: STUFEN }, (_, i) => { const b = new Image(); b.src = `bilder/spur_${String(i).padStart(2, '0')}.webp`; return b; });
+  const bereit = b => b.complete && b.naturalWidth;
+  const zeige = () => {
+    const t = Number(regler.value), stelle = t / SEKUNDEN * (STUFEN - 1), unten = Math.floor(stelle);
+    stift.globalAlpha = 1;
+    if (bereit(bilder[unten])) stift.drawImage(bilder[unten], 0, 0);
+    if (stelle > unten && bereit(bilder[unten + 1])) { stift.globalAlpha = stelle - unten; stift.drawImage(bilder[unten + 1], 0, 0); }
+    const n = Math.max(1, Math.round(t * BILDER_PRO_S)), dauer = Math.max(t, 1 / BILDER_PRO_S);
+    const text = dauer.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' Sekunden';
+    document.getElementById('dauer').textContent = text;
+    document.getElementById('anzahl').textContent = n === 1 ? 'Ein einzelnes Bild' : `${n} Einzelbilder übereinander`;
+    regler.style.setProperty('--p', t / SEKUNDEN * 100 + '%'); regler.setAttribute('aria-valuetext', text);
+  };
+  let film = 0;
+  const stopp = () => { cancelAnimationFrame(film); film = 0; };
+  regler.addEventListener('input', () => { stopp(); zeige(); });
+  regler.addEventListener('pointerdown', stopp);
+  bilder[STUFEN - 1].decode().then(zeige, () => {});
+  // Einmal beim Laden: Das Bild belichtet sich selbst.
+  Promise.all(bilder.map(b => b.decode())).then(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || Number(regler.value) !== SEKUNDEN) return zeige();
+    let anfang;
+    const lauf = jetzt => {
+      anfang ??= jetzt;
+      const x = Math.min((jetzt - anfang) / 3600, 1);
+      regler.value = SEKUNDEN * x; zeige();
+      if (x < 1) film = requestAnimationFrame(lauf);
+    };
+    film = requestAnimationFrame(lauf);
+  }, zeige);
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const sage = text => { $('status').textContent = text; };
+let strom, spur, sensorArt = 'keiner', messwerte = [], rekorder, ergebnis, wachhalter;
+
+// ---------- Bewegungssensor: Drehrate in Grad/s um x (rechts), y (oben), z (aus dem Display)
+function merke(t, x, y, z) {
+  if (messwerte.length && messwerte[messwerte.length - 1][0] === t) return;
+  messwerte.push([t, x, y, z]);
+  if (!rekorder && messwerte.length > 300) messwerte.splice(0, 100);
+}
+function nimmDeviceMotion() {
+  sensorArt = 'DeviceMotion';
+  addEventListener('devicemotion', e => {
+    const r = e.rotationRate;
+    if (r && r.alpha !== null) merke(e.timeStamp, r.alpha, r.beta, r.gamma);
+  });
+}
+function starteSensor() {
+  if (sensorArt !== 'keiner') return;
+  if (!('Gyroscope' in window)) return nimmDeviceMotion();
+  try {
+    const g = new Gyroscope({ frequency: 60 }), grad = 180 / Math.PI;
+    sensorArt = 'Gyroscope';
+    g.onreading = () => merke(g.timestamp, g.x * grad, g.y * grad, g.z * grad);
+    g.onerror = () => nimmDeviceMotion();
+    g.start();
+  } catch { nimmDeviceMotion(); }
+}
+
+// ---------- Kamera
+const NAMEN = { exposureTime: 'Belichtungszeit', iso: 'ISO', focusDistance: 'Fokus-Entfernung', exposureCompensation: 'Belichtungs\u00ADkorrektur', zoom: 'Zoom' };
+const TITEL = { exposureMode: 'Belichtung', focusMode: 'Fokus', whiteBalanceMode: 'Weißabgleich', torch: 'Lampe', frameRate: 'Bilder pro Sekunde' };
+const MODUS = { exposureTime: 'exposureMode', iso: 'exposureMode', focusDistance: 'focusMode' };
+
+async function starteKamera() {
+  if (!navigator.mediaDevices?.getUserMedia) return sage('Dieser Browser gibt die Kamera nicht frei. Öffne die Seite über https:// in Chrome.');
+  try {
+    starteSensor();
+    strom = await navigator.mediaDevices.getUserMedia({ audio: false, video: {
+      facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } } });
+    spur = strom.getVideoTracks()[0];
+    $('bild').srcObject = strom;
+    await new Promise(r => setTimeout(r, 1200));          // manche Werte kommen erst verzögert
+    document.body.classList.add('kamera-an');
+    zeigeFaehigkeiten(); baueRegler();
+    $('start').hidden = true; $('aufnahme').disabled = false; $('aufnahme').hidden = $('sperren').hidden = $('technik').hidden = false;
+    const f = spur.getCapabilities?.() ?? {};
+    $('sperren').disabled = !['focusMode', 'exposureMode', 'whiteBalanceMode'].some(m => f[m]?.includes('manual'));
+    try { wachhalter = await navigator.wakeLock?.request('screen'); } catch { /* nicht nötig */ }
+    sage(messwerte.length ? 'Kamera und Bewegungssensor laufen.' : 'Kamera läuft, aber der Bewegungssensor liefert nichts. Prüfe in Chrome: Einstellungen → Website-Einstellungen → Bewegungssensoren.');
+  } catch (e) {
+    const warum = { NotAllowedError: 'Der Zugriff wurde nicht erlaubt. Tippe auf das Symbol links neben der Adresse und erlaube die Kamera.', NotFoundError: 'Dieses Gerät hat keine Kamera. Öffne die Seite auf deinem Handy.', NotReadableError: 'Eine andere App benutzt die Kamera gerade.' };
+    sage(warum[e.name] ?? 'Die Kamera startet nicht: ' + e.message);
+  }
+}
+function zeigeFaehigkeiten() {
+  const f = spur.getCapabilities?.() ?? {}, s = spur.getSettings();
+  const text = v => v === undefined ? '–' : typeof v === 'object' && !Array.isArray(v) ? `${v.min} bis ${v.max}` : String(v);
+  const deutsch = v => text(v).replace('manual', 'von Hand').replace('continuous', 'automatisch').replace('single-shot', 'einmalig').replace('none', 'fest').replaceAll(',', ', ').replace('true', 'an').replace('false', 'aus');
+  const zeilen = [['Aktuelles Bild', `${s.width} × ${s.height}, ${Math.round(s.frameRate)} Bilder/s`]];
+  for (const k of ['exposureMode', 'exposureTime', 'iso', 'exposureCompensation', 'focusMode', 'focusDistance', 'whiteBalanceMode', 'zoom', 'torch', 'frameRate'])
+    zeilen.push([TITEL[k] ?? NAMEN[k], f[k] === undefined ? 'nicht verfügbar' : `${deutsch(f[k])} (jetzt: ${deutsch(s[k])})`]);
+  zeilen.push(['Bewegungs\u00ADsensor', messwerte.length ? `${sensorArt}, etwa ${rate().toFixed(0)} Messungen/s` : 'keine Messwerte']);
+  $('faehig').replaceChildren(...zeilen.map(z => {
+    const tr = document.createElement('tr');
+    tr.append(...z.map(t => { const td = document.createElement('td'); td.textContent = t; return td; }));
+    return tr;
+  }));
+}
+function rate() {
+  const n = messwerte.length;
+  return n < 2 ? 0 : (n - 1) * 1000 / (messwerte[n - 1][0] - messwerte[0][0]);
+}
+async function setze(werte) {
+  try { await spur.applyConstraints({ advanced: [werte] }); }
+  catch (e) { sage('Einstellung nicht möglich: ' + e.message); }
+  zeigeFaehigkeiten();
+}
+function baueRegler() {
+  const f = spur.getCapabilities?.() ?? {}, s = spur.getSettings();
+  $('regler').replaceChildren();
+  for (const k of Object.keys(NAMEN)) {
+    if (!f[k] || !(f[k].max > f[k].min)) continue;
+    if (MODUS[k] && !f[MODUS[k]]?.includes('manual')) continue;
+    const label = document.createElement('label'), r = document.createElement('input');
+    const zeige = () => { label.firstChild.textContent = `${NAMEN[k]}: ${Number(r.value).toPrecision(3)}`; };
+    label.append('', r);
+    Object.assign(r, { type: 'range', min: f[k].min, max: f[k].max, step: f[k].step || 'any', value: s[k] ?? f[k].min });
+    r.oninput = zeige;
+    r.onchange = () => setze(MODUS[k] ? { [MODUS[k]]: 'manual', [k]: Number(r.value) } : { [k]: Number(r.value) });
+    zeige(); $('regler').append(label);
+  }
+}
+async function sperre() {
+  const f = spur.getCapabilities(), s = spur.getSettings(), w = {};
+  for (const m of ['focusMode', 'exposureMode', 'whiteBalanceMode']) if (f[m]?.includes('manual')) w[m] = 'manual';
+  for (const k of ['focusDistance', 'exposureTime', 'iso', 'colorTemperature']) if (f[k] && s[k] !== undefined) w[k] = s[k];
+  await setze(w);
+  const n = spur.getSettings();
+  const zu = Object.keys(w).filter(k => k.endsWith('Mode') && n[k] === 'manual').map(k => TITEL[k]);
+  sage(zu.length ? 'Gesperrt: ' + zu.join(', ') + '.' : 'Dein Handy lässt das Sperren im Browser nicht zu.');
+}
+
+// ---------- Aufnahme
+function starteAufnahme() {
+  const typ = ['video/mp4;codecs=avc1.640028', 'video/webm;codecs=h264', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  const teile = []; let beginn = null;
+  messwerte = [];
+  rekorder = new MediaRecorder(strom, { mimeType: typ, videoBitsPerSecond: 25_000_000 });
+  rekorder.onstart = () => { beginn = performance.now(); };
+  rekorder.ondataavailable = e => { if (e.data.size) teile.push(e.data); };
+  rekorder.onerror = e => sage('Fehler bei der Aufnahme: ' + e.error?.message);
+  rekorder.onstop = () => {
+    const d = new Date(), z = n => String(n).padStart(2, '0');
+    const name = `aufnahme_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+    ergebnis = {
+      name, endung: typ.includes('mp4') ? 'mp4' : 'webm', video: new Blob(teile, { type: typ }),
+      daten: new Blob([JSON.stringify({ beginn_ms: beginn, sensor: sensorArt, einheit: 'Grad pro Sekunde', spalten: ['t_ms', 'x', 'y', 'z'],
+        gyro: messwerte, einstellungen: spur.getSettings(), faehigkeiten: spur.getCapabilities?.() ?? {}, ausrichtung: screen.orientation?.type, browser: navigator.userAgent })], { type: 'application/json' }) };
+    sage(`Fertig: ${(ergebnis.video.size / 1e6).toFixed(1)} MB Video, ${messwerte.length} Sensorwerte (${rate().toFixed(0)} pro Sekunde).` + (messwerte.length ? '' : ' Achtung: Ohne Sensorwerte ist der Test nicht auswertbar.'));
+    rekorder = null;
+    $('fertig').hidden = false; $('aufnahme').textContent = 'Aufnahme starten'; $('aufnahme').classList.remove('laeuft');
+  };
+  rekorder.start(1000);
+  $('fertig').hidden = true; $('aufnahme').textContent = 'Aufnahme beenden'; $('aufnahme').classList.add('laeuft');
+  sage('Aufnahme läuft …');
+}
+async function sende() {
+  $('senden').disabled = true; sage('Sende …');
+  try {
+    for (const [blob, endung] of [[ergebnis.video, ergebnis.endung], [ergebnis.daten, 'json']]) {
+      const a = await fetch(`empfang/${ergebnis.name}.${endung}`, { method: 'POST', body: blob });
+      if (!a.ok) throw new Error(await a.text());
+    }
+    sage('Gespeichert auf dem Mac: ' + ergebnis.name);
+  } catch (e) { sage('Senden nicht möglich (' + e.message + '). Ist das Kabel verbunden? Sonst „Auf dem Handy speichern“.'); }
+  $('senden').disabled = false;
+}
+function sichere() {
+  for (const [blob, endung] of [[ergebnis.video, ergebnis.endung], [ergebnis.daten, 'json']]) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `${ergebnis.name}.${endung}`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+  }
+  sage('Gespeichert: zwei Dateien im Download-Ordner. Beide gehören zusammen.');
+}
+$('start').onclick = starteKamera;
+$('sperren').onclick = sperre;
+$('aufnahme').onclick = () => rekorder ? rekorder.stop() : starteAufnahme();
+$('senden').onclick = sende;
+$('sichern').onclick = sichere;
+// Senden geht nur, wenn die Seite vom eigenen Mac kommt (sensor/empfang.py).
+$('senden').hidden = location.hostname !== 'localhost';
+navigator.serviceWorker?.register('sw.js');
+</script>
+</body>
+</html>
