@@ -69,6 +69,11 @@
   #status { min-height: 3.1em; } .knoepfe { display: grid; gap: 10px; } #fertig { display: grid; gap: 10px; }
   #aufnahme { background: var(--rot); border-color: #fff; color: #fff; } #aufnahme:hover { background: #c81a12; } #aufnahme.laeuft { background: #fff; color: #b3140d; }
   #regler label { display: block; margin-top: 12px; } #regler input { width: 100%; height: 40px; accent-color: #fff; }
+  .versuch { display: grid; gap: 12px; } .versuch label { display: grid; gap: 6px; }
+  .versuch select { min-height: 48px; padding: 8px 12px; border: 2px solid #fff; border-radius: 10px; background: var(--schild-tief); color: #fff; font: inherit; }
+  .versuch .haken { grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 48px; } .haken input { width: 24px; height: 24px; margin: 0; accent-color: #fff; }
+  .wackeln { display: grid; gap: 6px; font-variant-numeric: tabular-nums; } .wackeln div { height: 12px; border-radius: 6px; background: #001d33; overflow: hidden; }
+  .wackeln i { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; transform: scaleX(0); } .wackeln i.stark { background: var(--gold); }
   summary { cursor: pointer; padding: 10px 0; font: 700 1.1rem var(--din); } table { width: 100%; border-collapse: collapse; font-size: .95rem; }
   td { padding: 8px 8px 8px 0; border-top: 1px solid #ffffff40; vertical-align: top; hyphens: auto; } td:first-child { width: 48%; }
 
@@ -139,6 +144,7 @@
         <li>Suche dir am Tag ein festes Motiv mit vielen Details, zum Beispiel ein Bücherregal.</li>
         <li>Filme etwa 15 Sekunden und wackle dabei leicht und unregelmäßig.</li>
         <li>Speichere die Aufnahme. Es entstehen ein Video und eine Datei mit den Sensorwerten.</li>
+        <li>Für einen Vergleich filmst du dasselbe Motiv auf dem Stativ, angelehnt und freihändig. Wähle vor jeder Aufnahme aus, wie du das Handy hältst.</li>
       </ol>
       <p><strong>Deine Aufnahme bleibt auf deinem Gerät.</strong> Diese Seite lädt nichts hoch.</p>
     </div>
@@ -146,6 +152,13 @@
       <h3>Aufnahme mit Sensor</h3>
       <video id="bild" autoplay playsinline muted aria-label="Kamerabild"></video>
       <div id="status" role="status">Der Browser fragt gleich, ob er die Kamera benutzen darf.</div>
+      <div class="versuch" id="versuch" hidden>
+        <div class="wackeln" id="wackeln" hidden><span id="wackeltext"></span><div><i id="wackelbalken"></i></div></div>
+        <label for="haltung">So halte ich das Handy
+          <select id="haltung"><option value="freihand">Freihändig</option><option value="angelehnt">Angelehnt oder aufgelegt</option><option value="stativ">Auf dem Stativ</option></select>
+        </label>
+        <label class="haken"><input type="checkbox" id="automatik" checked>Nach 3 Sekunden starten und nach 15 Sekunden stoppen</label>
+      </div>
       <div class="knoepfe">
         <button class="knopf" id="start">Kamera starten</button>
         <button class="knopf" id="aufnahme" disabled hidden>Aufnahme starten</button>
@@ -234,6 +247,22 @@ function starteSensor() {
   } catch { nimmDeviceMotion(); }
 }
 
+// ---------- Wackelanzeige: mittlere Drehrate (quadratisches Mittel) in Grad pro Sekunde
+function wackeln(werte) {
+  return werte.length ? Math.sqrt(werte.reduce((s, [, x, y, z]) => s + x * x + y * y + z * z, 0) / werte.length) : 0;
+}
+const komma = x => x.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+function zeigeWackeln() {
+  const letzter = messwerte[messwerte.length - 1];
+  $('wackeln').hidden = !letzter;
+  if (!letzter) return;
+  const w = wackeln(messwerte.slice(-60).filter(m => m[0] > letzter[0] - 500));
+  // Faustregel: Bei etwa 1 Grad pro Sekunde verwischt ein Bild mit 1/30 s um rund 1 Pixel.
+  $('wackeltext').textContent = `${w < 1 ? 'Sehr ruhig' : w < 5 ? 'Leichtes Wackeln' : 'Starkes Wackeln'}: ${komma(w)} Grad pro Sekunde`;
+  $('wackelbalken').style.transform = `scaleX(${Math.min(1, Math.sqrt(w / 20))})`;
+  $('wackelbalken').classList.toggle('stark', w >= 5);
+}
+
 // ---------- Kamera
 const NAMEN = { exposureTime: 'Belichtungszeit', iso: 'ISO', focusDistance: 'Fokus-Entfernung', exposureCompensation: 'Belichtungs\u00ADkorrektur', zoom: 'Zoom' };
 const TITEL = { exposureMode: 'Belichtung', focusMode: 'Fokus', whiteBalanceMode: 'Weißabgleich', torch: 'Lampe', frameRate: 'Bilder pro Sekunde' };
@@ -250,7 +279,8 @@ async function starteKamera() {
     await new Promise(r => setTimeout(r, 1200));          // manche Werte kommen erst verzögert
     document.body.classList.add('kamera-an');
     zeigeFaehigkeiten(); baueRegler();
-    $('start').hidden = true; $('aufnahme').disabled = false; $('aufnahme').hidden = $('sperren').hidden = $('technik').hidden = false;
+    $('start').hidden = true; $('aufnahme').disabled = false; $('aufnahme').hidden = $('sperren').hidden = $('technik').hidden = $('versuch').hidden = false;
+    setInterval(zeigeWackeln, 200);
     const f = spur.getCapabilities?.() ?? {};
     $('sperren').disabled = !['focusMode', 'exposureMode', 'whiteBalanceMode'].some(m => f[m]?.includes('manual'));
     try { wachhalter = await navigator.wakeLock?.request('screen'); } catch { /* nicht nötig */ }
@@ -309,22 +339,48 @@ async function sperre() {
 }
 
 // ---------- Aufnahme
+const VORLAUF = 3, DAUER = 15;
+let countdown, stopper;
+function sperreAuswahl(ja) { $('haltung').disabled = $('automatik').disabled = ja; }
+function brichAb() {
+  clearInterval(countdown); countdown = undefined; sperreAuswahl(false);
+  $('aufnahme').textContent = 'Aufnahme starten'; sage('Abgebrochen.');
+}
+// Das Antippen verwackelt das Handy. Darum startet die Aufnahme erst nach einer kurzen Pause.
+function loeseAus() {
+  if (rekorder) return rekorder.state === 'recording' && rekorder.stop();
+  if (countdown) return brichAb();
+  sperreAuswahl(true);
+  if (!$('automatik').checked) return starteAufnahme();
+  let rest = VORLAUF;
+  $('fertig').hidden = true; $('aufnahme').textContent = 'Abbrechen'; sage(`Start in ${rest} …`);
+  countdown = setInterval(() => {
+    if (--rest) return sage(`Start in ${rest} …`);
+    clearInterval(countdown); countdown = undefined;
+    starteAufnahme();
+  }, 1000);
+}
 function starteAufnahme() {
+  const haltung = $('haltung').value;
   const typ = ['video/mp4;codecs=avc1.640028', 'video/webm;codecs=h264', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
   const teile = []; let beginn = null;
   messwerte = [];
   rekorder = new MediaRecorder(strom, { mimeType: typ, videoBitsPerSecond: 25_000_000 });
-  rekorder.onstart = () => { beginn = performance.now(); };
+  rekorder.onstart = () => {
+    beginn = performance.now();
+    if ($('automatik').checked) stopper = setTimeout(() => rekorder?.state === 'recording' && rekorder.stop(), DAUER * 1000);
+  };
   rekorder.ondataavailable = e => { if (e.data.size) teile.push(e.data); };
   rekorder.onerror = e => sage('Fehler bei der Aufnahme: ' + e.error?.message);
   rekorder.onstop = () => {
+    clearTimeout(stopper); sperreAuswahl(false);
     const d = new Date(), z = n => String(n).padStart(2, '0');
-    const name = `aufnahme_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
+    const name = `aufnahme_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}_${haltung}`;
     ergebnis = {
       name, endung: typ.includes('mp4') ? 'mp4' : 'webm', video: new Blob(teile, { type: typ }),
-      daten: new Blob([JSON.stringify({ beginn_ms: beginn, sensor: sensorArt, einheit: 'Grad pro Sekunde', spalten: ['t_ms', 'x', 'y', 'z'],
+      daten: new Blob([JSON.stringify({ haltung, beginn_ms: beginn, sensor: sensorArt, einheit: 'Grad pro Sekunde', spalten: ['t_ms', 'x', 'y', 'z'],
         gyro: messwerte, einstellungen: spur.getSettings(), faehigkeiten: spur.getCapabilities?.() ?? {}, ausrichtung: screen.orientation?.type, browser: navigator.userAgent })], { type: 'application/json' }) };
-    sage(`Fertig: ${(ergebnis.video.size / 1e6).toFixed(1)} MB Video, ${messwerte.length} Sensorwerte (${rate().toFixed(0)} pro Sekunde).` + (messwerte.length ? '' : ' Achtung: Ohne Sensorwerte ist der Test nicht auswertbar.'));
+    sage(`Fertig: ${(ergebnis.video.size / 1e6).toFixed(1)} MB Video, ${messwerte.length} Sensorwerte (${rate().toFixed(0)} pro Sekunde).` + (messwerte.length ? ` Gewackelt: im Mittel ${komma(wackeln(messwerte))} Grad pro Sekunde.` : ' Achtung: Ohne Sensorwerte ist der Test nicht auswertbar.'));
     rekorder = null;
     $('fertig').hidden = false; $('aufnahme').textContent = 'Aufnahme starten'; $('aufnahme').classList.remove('laeuft');
   };
@@ -353,7 +409,7 @@ function sichere() {
 }
 $('start').onclick = starteKamera;
 $('sperren').onclick = sperre;
-$('aufnahme').onclick = () => rekorder ? rekorder.stop() : starteAufnahme();
+$('aufnahme').onclick = loeseAus;
 $('senden').onclick = sende;
 $('sichern').onclick = sichere;
 // Senden geht nur, wenn die Seite vom eigenen Mac kommt (sensor/empfang.py).
