@@ -220,10 +220,13 @@
 <script>
 const $ = id => document.getElementById(id);
 const sage = text => { $('status').textContent = text; };
-let strom, spur, sensorArt = 'keiner', messwerte = [], rekorder, ergebnis, wachhalter;
+let strom, spur, sensorArt = 'keiner', uhr = Infinity, messwerte = [], rekorder, ergebnis, wachhalter;
 
 // ---------- Bewegungssensor: Drehrate in Grad/s um x (rechts), y (oben), z (aus dem Display)
 function merke(t, x, y, z) {
+  // Manche Handys zählen die Sensorzeit ab dem Einschalten statt ab dem Öffnen der Seite.
+  // Der kleinste Abstand zur Uhr der Seite rechnet das beim Speichern um.
+  uhr = Math.min(uhr, performance.now() - t);
   if (messwerte.length && messwerte[messwerte.length - 1][0] === t) return;
   messwerte.push([t, x, y, z]);
   if (!rekorder && messwerte.length > 300) messwerte.splice(0, 100);
@@ -320,9 +323,11 @@ function baueRegler() {
     if (!f[k] || !(f[k].max > f[k].min)) continue;
     if (MODUS[k] && !f[MODUS[k]]?.includes('manual')) continue;
     const label = document.createElement('label'), r = document.createElement('input');
-    const zeige = () => { label.firstChild.textContent = `${NAMEN[k]}: ${Number(r.value).toPrecision(3)}`; };
+    // Belichtungszeit zählt in 0,1 ms. Länger als 1/30 s passt nicht in ein Videobild.
+    const zeit = k === 'exposureTime', hoechstens = zeit ? Math.min(f[k].max, 333) : f[k].max;
+    const zeige = () => { label.firstChild.textContent = `${NAMEN[k]}: ${zeit ? `1/${Math.round(10000 / r.value)} s` : Number(Number(r.value).toFixed(2)).toLocaleString('de-DE')}`; };
     label.append('', r);
-    Object.assign(r, { type: 'range', min: f[k].min, max: f[k].max, step: f[k].step || 'any', value: s[k] ?? f[k].min });
+    Object.assign(r, { type: 'range', min: f[k].min, max: hoechstens, step: f[k].step || 'any', value: s[k] ?? f[k].min });
     r.oninput = zeige;
     r.onchange = () => setze(MODUS[k] ? { [MODUS[k]]: 'manual', [k]: Number(r.value) } : { [k]: Number(r.value) });
     zeige(); $('regler').append(label);
@@ -331,7 +336,7 @@ function baueRegler() {
 async function sperre() {
   const f = spur.getCapabilities(), s = spur.getSettings(), w = {};
   for (const m of ['focusMode', 'exposureMode', 'whiteBalanceMode']) if (f[m]?.includes('manual')) w[m] = 'manual';
-  for (const k of ['focusDistance', 'exposureTime', 'iso', 'colorTemperature']) if (f[k] && s[k] !== undefined) w[k] = s[k];
+  for (const k of ['focusDistance', 'exposureTime', 'iso', 'colorTemperature']) if (s[k] >= f[k]?.min && s[k] <= f[k].max) w[k] = s[k];   // manche Handys melden 0 statt des echten Werts
   await setze(w);
   const n = spur.getSettings();
   const zu = Object.keys(w).filter(k => k.endsWith('Mode') && n[k] === 'manual').map(k => TITEL[k]);
@@ -379,7 +384,7 @@ function starteAufnahme() {
     ergebnis = {
       name, endung: typ.includes('mp4') ? 'mp4' : 'webm', video: new Blob(teile, { type: typ }),
       daten: new Blob([JSON.stringify({ haltung, beginn_ms: beginn, sensor: sensorArt, einheit: 'Grad pro Sekunde', spalten: ['t_ms', 'x', 'y', 'z'],
-        gyro: messwerte, einstellungen: spur.getSettings(), faehigkeiten: spur.getCapabilities?.() ?? {}, ausrichtung: screen.orientation?.type, browser: navigator.userAgent })], { type: 'application/json' }) };
+        gyro: messwerte.map(([t, ...w]) => [t + uhr, ...w]), uhr_ms: messwerte.length ? uhr : null, einstellungen: spur.getSettings(), faehigkeiten: spur.getCapabilities?.() ?? {}, ausrichtung: screen.orientation?.type, browser: navigator.userAgent })], { type: 'application/json' }) };
     sage(`Fertig: ${(ergebnis.video.size / 1e6).toFixed(1)} MB Video, ${messwerte.length} Sensorwerte (${rate().toFixed(0)} pro Sekunde).` + (messwerte.length ? ` Gewackelt: im Mittel ${komma(wackeln(messwerte))} Grad pro Sekunde.` : ' Achtung: Ohne Sensorwerte ist der Test nicht auswertbar.'));
     rekorder = null;
     $('fertig').hidden = false; $('aufnahme').textContent = 'Aufnahme starten'; $('aufnahme').classList.remove('laeuft');
