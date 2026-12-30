@@ -62,7 +62,8 @@ def pruefe(ordner):
     fehler += [f"id doppelt: {i}" for i in sorted({i for i in leser.ids if leser.ids.count(i) > 1})]
 
     # JavaScript nur auf Schreibfehler prüfen, nicht ausführen.
-    for name, code in [("sw.js", dienst)] + [(f"Skript {i}", s) for i, s in enumerate(leser.skripte, 1)]:
+    dateien = [(d.name, d.read_text(encoding="utf-8")) for d in sorted(ordner.glob("*.js"))]
+    for name, code in dateien + [(f"Skript {i}", s) for i, s in enumerate(leser.skripte, 1)]:
         lauf = subprocess.run(["node", "--check", "-"], input=code, text=True, capture_output=True)
         if lauf.returncode:
             fehler.append(f"JavaScript-Fehler in {name}:\n{lauf.stderr.strip()}")

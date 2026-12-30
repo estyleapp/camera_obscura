@@ -1,7 +1,7 @@
 // Merkt sich die Seite, damit sie auch ohne Internet startet. Pfade sind relativ,
 // dadurch funktioniert sie auch in einem Unterordner.
-const LAGER = 'langzeitfoto-4';
-const DATEIEN = ['./', 'manifest.webmanifest', 'bilder/mond_einzelbild.webp', 'bilder/mond_langzeit.webp', 'bilder/icon_192.png',
+const LAGER = 'langzeitfoto-5';
+const DATEIEN = ['./', 'langzeit.js', 'manifest.webmanifest', 'bilder/mond_einzelbild.webp', 'bilder/mond_langzeit.webp', 'bilder/icon_192.png',
   ...Array.from({ length: 25 }, (_, i) => `bilder/spur_${String(i).padStart(2, '0')}.webp`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(LAGER).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

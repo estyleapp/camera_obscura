@@ -70,10 +70,12 @@
   #aufnahme { background: var(--rot); border-color: #fff; color: #fff; } #aufnahme:hover { background: #c81a12; } #aufnahme.laeuft { background: #fff; color: #b3140d; }
   #regler label { display: block; margin-top: 12px; } #regler input { width: 100%; height: 40px; accent-color: #fff; }
   .versuch { display: grid; gap: 12px; } .versuch label { display: grid; gap: 6px; }
-  .versuch select { min-height: 48px; padding: 8px 12px; border: 2px solid #fff; border-radius: 10px; background: var(--schild-tief); color: #fff; font: inherit; }
+  .versuch select, .labor select { min-height: 48px; padding: 8px 12px; border: 2px solid #fff; border-radius: 10px; background: var(--schild-tief); color: #fff; font: inherit; }
   .versuch .haken { grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 48px; } .haken input { width: 24px; height: 24px; margin: 0; accent-color: #fff; }
   .wackeln { display: grid; gap: 6px; font-variant-numeric: tabular-nums; } .wackeln div { height: 12px; border-radius: 6px; background: #001d33; overflow: hidden; }
   .wackeln i { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; transform: scaleX(0); } .wackeln i.stark { background: var(--gold); }
+  .labor { display: grid; gap: 14px; } .labor canvas { width: 100%; height: auto; max-height: 80svh; object-fit: contain; border-radius: 8px; background: #001d33; } .labor label { display: grid; gap: 6px; }
+  .labor input { width: 100%; height: 40px; accent-color: #fff; } .labor progress { width: 100%; height: 12px; accent-color: #fff; } .rechnet #bild { display: none; }
   summary { cursor: pointer; padding: 10px 0; font: 700 1.1rem var(--din); } table { width: 100%; border-collapse: collapse; font-size: .95rem; }
   td { padding: 8px 8px 8px 0; border-top: 1px solid #ffffff40; vertical-align: top; hyphens: auto; } td:first-child { width: 48%; }
 
@@ -127,33 +129,34 @@
       <p>Testvideos wurden künstlich und mit bekannter Bewegung verwackelt. Gemessen wurde, wie weit feste Punkte danach noch streuen.</p>
     </div>
     <div id="messwerte">
-      <div class="reihe"><h3>Tag, starkes Wackeln</h3><div class="balken"><div><i style="width:70%"></i>17,2 Pixel vorher</div><div class="nach"><i style="width:.2%"></i>0,04 Pixel nachher</div></div></div>
-      <div class="reihe"><h3>Nacht mit festen Lichtern, starkes Wackeln</h3><div class="balken"><div><i style="width:70%"></i>17,2 Pixel vorher</div><div class="nach"><i style="width:.4%"></i>0,1 Pixel nachher</div></div></div>
-      <div class="reihe"><h3>Autobahn bei Nacht, mittleres Wackeln</h3><div class="balken"><div><i style="width:26.3%"></i>6,5 Pixel vorher</div><div class="nach"><i style="width:26.3%"></i>6,5 Pixel, noch ungelöst</div></div></div>
+      <div class="reihe"><h3>Tag, starkes Wackeln</h3><div class="balken"><div><i style="width:40.3%"></i>17,2 Pixel vorher</div><div class="nach"><i style="width:.1%"></i>0,04 Pixel nachher</div></div></div>
+      <div class="reihe"><h3>Nacht mit festen Lichtern, starkes Wackeln</h3><div class="balken"><div><i style="width:40.3%"></i>17,2 Pixel vorher</div><div class="nach"><i style="width:.2%"></i>0,1 Pixel nachher</div></div></div>
+      <div class="reihe"><h3>Autobahn bei Nacht, mit Bewegungssensor</h3><div class="balken"><div><i style="width:70%"></i>29,9 Pixel vorher</div><div class="nach"><i style="width:13.3%"></i>5,7 Pixel nachher</div></div></div>
     </div>
-    <p>Auf der nächtlichen Autobahn bewegt sich fast alles, was leuchtet. Dem Programm fehlt der feste Bezug. Der Bewegungssensor im Handy könnte ihn liefern, und genau das wird als Nächstes untersucht.</p>
+    <p>Auf der nächtlichen Autobahn bewegt sich fast alles, was leuchtet. Dem Programm fehlt der feste Bezug. Der Bewegungssensor im Handy liefert ihn. Für diesen Versuch wurde die Bewegung einer echten Aufnahme aus der Hand auf ein ruhiges Autobahnvideo übertragen. Eine echte Nachtaufnahme aus der Hand steht noch aus.</p>
   </div>
 </section>
 
 <section class="band aufnahme" id="aufnehmen">
   <div class="innen">
     <div class="text">
-      <h2>Was kann dein Handy?</h2>
-      <p>Hier nimmst du Video und Bewegungssensor gleichzeitig auf. Du siehst auch, welche Kamerafunktionen dein Handy im Browser freigibt. Am besten klappt es mit Chrome auf Android.</p>
+      <h2>Mach dein eigenes Langzeitfoto</h2>
+      <p>Hier nimmst du Video und Bewegungssensor gleichzeitig auf, und dein Handy rechnet daraus gleich ein Foto. Ein fertiges Video kannst du auch öffnen. Am besten klappt es mit Chrome auf Android.</p>
       <ol>
-        <li>Suche dir am Tag ein festes Motiv mit vielen Details, zum Beispiel ein Bücherregal.</li>
-        <li>Filme etwa 15 Sekunden und wackle dabei leicht und unregelmäßig.</li>
-        <li>Speichere die Aufnahme. Es entstehen ein Video und eine Datei mit den Sensorwerten.</li>
+        <li>Suche dir ein Motiv, in dem sich etwas bewegt: Autos, Wasser oder Menschen. Etwas Festes sollte auch im Bild sein.</li>
+        <li>Filme etwa 15 Sekunden. Die Hinweise unter dem Kamerabild sagen dir, ob es ruhig genug ist.</li>
+        <li>Tippe auf „Foto berechnen“. Das Video läuft dabei zweimal durch, danach siehst du das Ergebnis.</li>
+        <li>Für die Forschung speicherst du die Aufnahme. Es entstehen ein Video und eine Datei mit den Sensorwerten.</li>
         <li>Für einen Vergleich filmst du dasselbe Motiv auf dem Stativ, angelehnt und freihändig. Wähle vor jeder Aufnahme aus, wie du das Handy hältst.</li>
       </ol>
-      <p><strong>Deine Aufnahme bleibt auf deinem Gerät.</strong> Diese Seite lädt nichts hoch.</p>
+      <p><strong>Deine Aufnahme bleibt auf deinem Gerät.</strong> Auch das Foto entsteht dort. Diese Seite lädt nichts hoch.</p>
     </div>
     <div class="geraet">
       <h3>Aufnahme mit Sensor</h3>
       <video id="bild" autoplay playsinline muted aria-label="Kamerabild"></video>
       <div id="status" role="status">Der Browser fragt gleich, ob er die Kamera benutzen darf.</div>
       <div class="versuch" id="versuch" hidden>
-        <div class="wackeln" id="wackeln" hidden><span id="wackeltext"></span><div><i id="wackelbalken"></i></div></div>
+        <div class="wackeln" id="wackeln" hidden><span id="wackeltext"></span><div><i id="wackelbalken"></i></div><span id="hinweis"></span></div>
         <label for="haltung">So halte ich das Handy
           <select id="haltung"><option value="freihand">Freihändig</option><option value="angelehnt">Angelehnt oder aufgelegt</option><option value="stativ">Auf dem Stativ</option></select>
         </label>
@@ -164,8 +167,23 @@
         <button class="knopf" id="aufnahme" disabled hidden>Aufnahme starten</button>
         <button class="knopf leise" id="sperren" disabled hidden>Fokus und Belichtung sperren</button>
         <div id="fertig" hidden>
-          <button class="knopf" id="sichern">Auf dem Handy speichern</button>
+          <button class="knopf" id="rechnen">Foto berechnen</button>
+          <button class="knopf leise" id="sichern">Aufnahme auf dem Handy speichern</button>
           <button class="knopf leise" id="senden" hidden>An den Mac senden</button>
+        </div>
+        <button class="knopf leise" id="oeffnen">Fertiges Video öffnen</button>
+        <input type="file" id="datei" accept="video/*,.json,application/json" multiple hidden>
+      </div>
+      <div class="labor" id="labor" hidden>
+        <progress id="fortschritt" max="1" value="0" aria-label="Fortschritt"></progress>
+        <div id="ergebnis" class="labor" hidden>
+          <canvas id="foto" role="img" aria-label="Dein Langzeitfoto"></canvas>
+          <label for="art">Bildart
+            <select id="art"><option value="foto">Foto: natürliche Umgebung</option><option value="spuren">Lichtspuren: hellster Wert</option><option value="mittel">Durchschnitt: Wasser und Menschen am Tag</option></select>
+          </label>
+          <label for="hell"><span id="helltext">Helligkeit: 1,0</span><input type="range" id="hell" min="-1.6" max="1.6" step="0.1" value="0"></label>
+          <button class="knopf" id="fotosichern">Foto speichern</button>
+          <button class="knopf leise" id="vergleich">Ohne Ausrichten zeigen</button>
         </div>
       </div>
       <details id="technik" hidden>
@@ -217,10 +235,11 @@
   }, zeige);
 }
 </script>
+<script src="langzeit.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const sage = text => { $('status').textContent = text; };
-let strom, spur, sensorArt = 'keiner', uhr = Infinity, messwerte = [], rekorder, ergebnis, wachhalter;
+let strom, spur, sensorArt = 'keiner', uhr = Infinity, messwerte = [], uhrKraft = Infinity, kraftwerte = [], rekorder, ergebnis, wachhalter;
 
 // ---------- Bewegungssensor: Drehrate in Grad/s um x (rechts), y (oben), z (aus dem Display)
 function merke(t, x, y, z) {
@@ -231,11 +250,20 @@ function merke(t, x, y, z) {
   messwerte.push([t, x, y, z]);
   if (!rekorder && messwerte.length > 300) messwerte.splice(0, 100);
 }
+// Beschleunigung in m/s² mit Schwerkraft: verrät, wo oben ist, und berichtigt so das Weglaufen des Gyroskops.
+function merkeKraft(t, x, y, z) {
+  uhrKraft = Math.min(uhrKraft, performance.now() - t);
+  if (kraftwerte.length && kraftwerte[kraftwerte.length - 1][0] === t) return;
+  kraftwerte.push([t, x, y, z]);
+  if (!rekorder && kraftwerte.length > 300) kraftwerte.splice(0, 100);
+}
 function nimmDeviceMotion() {
+  if (sensorArt === 'DeviceMotion') return;
   sensorArt = 'DeviceMotion';
   addEventListener('devicemotion', e => {
-    const r = e.rotationRate;
+    const r = e.rotationRate, k = e.accelerationIncludingGravity;
     if (r && r.alpha !== null) merke(e.timeStamp, r.alpha, r.beta, r.gamma);
+    if (k && k.x !== null) merkeKraft(e.timeStamp, k.x, k.y, k.z);
   });
 }
 function starteSensor() {
@@ -247,7 +275,12 @@ function starteSensor() {
     g.onreading = () => merke(g.timestamp, g.x * grad, g.y * grad, g.z * grad);
     g.onerror = () => nimmDeviceMotion();
     g.start();
-  } catch { nimmDeviceMotion(); }
+  } catch { return nimmDeviceMotion(); }
+  try {
+    const k = new Accelerometer({ frequency: 60 });
+    k.onreading = () => { if (sensorArt === 'Gyroscope') merkeKraft(k.timestamp, k.x, k.y, k.z); };
+    k.start();
+  } catch { /* geht auch ohne */ }
 }
 
 // ---------- Wackelanzeige: mittlere Drehrate (quadratisches Mittel) in Grad pro Sekunde
@@ -264,6 +297,35 @@ function zeigeWackeln() {
   $('wackeltext').textContent = `${w < 1 ? 'Sehr ruhig' : w < 5 ? 'Leichtes Wackeln' : 'Starkes Wackeln'}: ${komma(w)} Grad pro Sekunde`;
   $('wackelbalken').style.transform = `scaleX(${Math.min(1, Math.sqrt(w / 20))})`;
   $('wackelbalken').classList.toggle('stark', w >= 5);
+  const rat = berate(w); if ($('hinweis').textContent !== rat) $('hinweis').textContent = rat;
+}
+/** Pixel, um die schon ein einzelnes Bild verwischt. Das kann kein Ausrichten retten. */
+function verwischung(gradProS, s = spur.getSettings()) {
+  if (!(s.exposureTime > 0) || !s.width) return null;            // Belichtungszeit zählt in 0,1 ms
+  return gradProS * Math.PI / 180 * 0.8 * Math.max(s.width, s.height) * s.exposureTime / 10_000;
+}
+const bruch = zeit => `1/${Math.round(10_000 / zeit)} s`;
+function berate(w) {
+  const s = spur.getSettings(), v = verwischung(w, s), vonHand = spur.getCapabilities?.().exposureMode?.includes('manual');
+  if (v === null) return w < 5 ? 'So ist es ruhig genug.' : 'Stütze die Arme ab oder lehne das Handy an.';
+  if (v <= 2) return `Gut so. Jedes Bild verwischt um höchstens ${Math.max(1, Math.ceil(v))} Pixel.`;
+  const kuerzer = vonHand && s.exposureTime > 170 ? ` Oder stelle unter „Einstellungen“ eine kürzere Belichtungszeit als ${bruch(s.exposureTime)} ein.` : '';
+  return `Schon jedes einzelne Bild verwischt um etwa ${Math.round(v)} Pixel. Stütze die Arme ab oder lehne das Handy an.${kuerzer}`;
+}
+/** Was an der fertigen Aufnahme auffällt, als kurze Sätze. */
+function beurteile(werte, kraft, dauerMs, s) {
+  const rat = [];
+  if (!werte.length) return ['Achtung: Ohne Sensorwerte hilft der Bewegungssensor nachts nicht.'];
+  const v = verwischung(wackeln(werte), s);
+  if (v > 3) rat.push(`Die Einzelbilder sind um etwa ${Math.round(v)} Pixel verwischt.`);
+  let x = 0, y = 0; const wege = [[0, 0]];
+  for (let i = 1; i < werte.length; i++) { const dt = (werte[i][0] - werte[i - 1][0]) / 1000; x += werte[i][1] * dt; y += werte[i][2] * dt; wege.push([x, y]); }
+  const weit = k => Math.max(...wege.map(p => p[k])) - Math.min(...wege.map(p => p[k]));
+  if (Math.max(weit(0), weit(1)) > 15) rat.push(`Du hast das Handy um ${Math.round(Math.max(weit(0), weit(1)))} Grad gedreht. Am Rand fehlt dann ein Teil des Bildes.`);
+  if (Math.max(...werte.slice(1).map((m, i) => m[0] - werte[i][0])) > 150) rat.push('Der Bewegungssensor hatte Aussetzer.');
+  if (!kraft.length) rat.push('Die Schwerkraft wurde nicht aufgezeichnet.');
+  if (dauerMs < 5000) rat.push('Die Aufnahme ist sehr kurz. Besser sind 15 Sekunden.');
+  return rat;
 }
 
 // ---------- Kamera
@@ -300,7 +362,7 @@ function zeigeFaehigkeiten() {
   const zeilen = [['Aktuelles Bild', `${s.width} × ${s.height}, ${Math.round(s.frameRate)} Bilder/s`]];
   for (const k of ['exposureMode', 'exposureTime', 'iso', 'exposureCompensation', 'focusMode', 'focusDistance', 'whiteBalanceMode', 'zoom', 'torch', 'frameRate'])
     zeilen.push([TITEL[k] ?? NAMEN[k], f[k] === undefined ? 'nicht verfügbar' : `${deutsch(f[k])} (jetzt: ${deutsch(s[k])})`]);
-  zeilen.push(['Bewegungs\u00ADsensor', messwerte.length ? `${sensorArt}, etwa ${rate().toFixed(0)} Messungen/s` : 'keine Messwerte']);
+  zeilen.push(['Bewegungs\u00ADsensor', messwerte.length ? `${sensorArt}, etwa ${rate().toFixed(0)} Messungen/s${kraftwerte.length ? ', mit Schwerkraft' : ', ohne Schwerkraft'}` : 'keine Messwerte']);
   $('faehig').replaceChildren(...zeilen.map(z => {
     const tr = document.createElement('tr');
     tr.append(...z.map(t => { const td = document.createElement('td'); td.textContent = t; return td; }));
@@ -325,7 +387,7 @@ function baueRegler() {
     const label = document.createElement('label'), r = document.createElement('input');
     // Belichtungszeit zählt in 0,1 ms. Länger als 1/30 s passt nicht in ein Videobild.
     const zeit = k === 'exposureTime', hoechstens = zeit ? Math.min(f[k].max, 333) : f[k].max;
-    const zeige = () => { label.firstChild.textContent = `${NAMEN[k]}: ${zeit ? `1/${Math.round(10000 / r.value)} s` : Number(Number(r.value).toFixed(2)).toLocaleString('de-DE')}`; };
+    const zeige = () => { label.firstChild.textContent = `${NAMEN[k]}: ${zeit ? bruch(r.value) : Number(Number(r.value).toFixed(2)).toLocaleString('de-DE')}`; };
     label.append('', r);
     Object.assign(r, { type: 'range', min: f[k].min, max: hoechstens, step: f[k].step || 'any', value: s[k] ?? f[k].min });
     r.oninput = zeige;
@@ -358,7 +420,7 @@ function loeseAus() {
   sperreAuswahl(true);
   if (!$('automatik').checked) return starteAufnahme();
   let rest = VORLAUF;
-  $('fertig').hidden = true; $('aufnahme').textContent = 'Abbrechen'; sage(`Start in ${rest} …`);
+  $('fertig').hidden = $('labor').hidden = true; $('aufnahme').textContent = 'Abbrechen'; sage(`Start in ${rest} …`);
   countdown = setInterval(() => {
     if (--rest) return sage(`Start in ${rest} …`);
     clearInterval(countdown); countdown = undefined;
@@ -369,7 +431,7 @@ function starteAufnahme() {
   const haltung = $('haltung').value;
   const typ = ['video/mp4;codecs=avc1.640028', 'video/webm;codecs=h264', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
   const teile = []; let beginn = null;
-  messwerte = [];
+  messwerte = []; kraftwerte = [];
   rekorder = new MediaRecorder(strom, { mimeType: typ, videoBitsPerSecond: 25_000_000 });
   rekorder.onstart = () => {
     beginn = performance.now();
@@ -381,17 +443,65 @@ function starteAufnahme() {
     clearTimeout(stopper); sperreAuswahl(false);
     const d = new Date(), z = n => String(n).padStart(2, '0');
     const name = `aufnahme_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}_${haltung}`;
-    ergebnis = {
-      name, endung: typ.includes('mp4') ? 'mp4' : 'webm', video: new Blob(teile, { type: typ }),
-      daten: new Blob([JSON.stringify({ haltung, beginn_ms: beginn, sensor: sensorArt, einheit: 'Grad pro Sekunde', spalten: ['t_ms', 'x', 'y', 'z'],
-        gyro: messwerte.map(([t, ...w]) => [t + uhr, ...w]), uhr_ms: messwerte.length ? uhr : null, einstellungen: spur.getSettings(), faehigkeiten: spur.getCapabilities?.() ?? {}, ausrichtung: screen.orientation?.type, browser: navigator.userAgent })], { type: 'application/json' }) };
-    sage(`Fertig: ${(ergebnis.video.size / 1e6).toFixed(1)} MB Video, ${messwerte.length} Sensorwerte (${rate().toFixed(0)} pro Sekunde).` + (messwerte.length ? ` Gewackelt: im Mittel ${komma(wackeln(messwerte))} Grad pro Sekunde.` : ' Achtung: Ohne Sensorwerte ist der Test nicht auswertbar.'));
+    const s = spur.getSettings();
+    const sensordaten = { haltung, beginn_ms: beginn, sensor: sensorArt, einheit: 'Grad pro Sekunde', spalten: ['t_ms', 'x', 'y', 'z'],
+      gyro: messwerte.map(([t, ...w]) => [t + uhr, ...w]), uhr_ms: messwerte.length ? uhr : null,
+      beschleunigung: kraftwerte.map(([t, ...w]) => [t + uhrKraft, ...w]), einheit_beschleunigung: 'm/s², mit Schwerkraft',
+      einstellungen: s, faehigkeiten: spur.getCapabilities?.() ?? {}, ausrichtung: screen.orientation?.type, browser: navigator.userAgent };
+    ergebnis = { name, endung: typ.includes('mp4') ? 'mp4' : 'webm', video: new Blob(teile, { type: typ }), sensordaten,
+      daten: new Blob([JSON.stringify(sensordaten)], { type: 'application/json' }) };
+    sage([`Fertig: ${(ergebnis.video.size / 1e6).toFixed(1)} MB Video, ${messwerte.length} Sensorwerte.`, ...beurteile(messwerte, kraftwerte, performance.now() - beginn, s)].join(' '));
     rekorder = null;
     $('fertig').hidden = false; $('aufnahme').textContent = 'Aufnahme starten'; $('aufnahme').classList.remove('laeuft');
   };
   rekorder.start(1000);
-  $('fertig').hidden = true; $('aufnahme').textContent = 'Aufnahme beenden'; $('aufnahme').classList.add('laeuft');
+  $('fertig').hidden = $('labor').hidden = true; $('aufnahme').textContent = 'Aufnahme beenden'; $('aufnahme').classList.add('laeuft');
   sage('Aufnahme läuft …');
+}
+// ---------- Foto direkt auf dem Gerät berechnen (langzeit.js)
+let foto, bildMit, bildOhne, fotoName;
+function sperreKnoepfe(ja) { for (const k of ['start', 'aufnahme', 'oeffnen', 'rechnen', 'sichern', 'senden', 'vergleich']) $(k).disabled = ja; document.body.classList.toggle('rechnet', ja); $('fortschritt').hidden = !ja; }
+const melde = (was, anteil) => { $('fortschritt').value = anteil; const t = `${was} … Lass die Seite offen.`; if ($('status').textContent !== t) sage(t); };
+async function berechne(video, daten, name) {
+  $('labor').hidden = false; $('ergebnis').hidden = true; foto = bildMit = bildOhne = undefined; sperreKnoepfe(true);
+  try {
+    try { wachhalter ??= await navigator.wakeLock?.request('screen'); } catch { /* nicht nötig */ }
+    foto = await Langzeit.rechne(video, daten, melde); bildMit = foto.bild; fotoName = name;
+    $('hell').value = 0; $('vergleich').textContent = 'Ohne Ausrichten zeigen'; $('vergleich').hidden = foto.plan.verfahren === 'keins';
+    $('ergebnis').hidden = false; entwickle(); $('foto').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    sage(`${bildMit.benutzt} von ${foto.gesamt} Bildern zusammengerechnet. ${foto.plan.text}` + (foto.gekuerzt ? ' Das Video war sehr lang, benutzt wurde nur der Anfang.' : ''));
+  } catch (e) { $('labor').hidden = true; sage('Das Foto ließ sich nicht berechnen. ' + e.message); }
+  sperreKnoepfe(false);
+}
+function entwickle() {
+  const h = 2 ** Number($('hell').value); $('helltext').textContent = `Helligkeit: ${komma(h)}`;
+  foto.bild.zeichne($('foto'), $('art').value, h);
+}
+async function vergleiche() {
+  if (foto.bild === bildMit) {
+    if (!bildOhne) {
+      sperreKnoepfe(true);
+      try { bildOhne = await foto.ohneAusrichten(); } catch (e) { sage('Der Vergleich ging nicht. ' + e.message); }
+      sperreKnoepfe(false); if (!bildOhne) return;
+      bildOhne.schnitt = bildMit.schnitt;                        // gleicher Ausschnitt, fairer Vergleich
+    }
+    foto.bild = bildOhne; sage('So sieht es aus, wenn die Bilder nicht ausgerichtet werden.');
+  } else { foto.bild = bildMit; sage(foto.plan.text); }
+  $('vergleich').textContent = foto.bild === bildMit ? 'Ohne Ausrichten zeigen' : 'Mit Ausrichten zeigen'; entwickle();
+}
+async function oeffne() {
+  const dateien = [...$('datei').files], video = dateien.find(d => !d.name.endsWith('.json')), json = dateien.find(d => d.name.endsWith('.json'));
+  $('datei').value = '';
+  if (!video) return dateien.length && sage('Wähle auch das Video aus, nicht nur die Sensordatei.');
+  let daten = null;
+  if (json) try { daten = JSON.parse(await json.text()); } catch { return sage('Die Sensordatei ist nicht lesbar.'); }
+  $('fertig').hidden = true; await berechne(video, daten, video.name.replace(/\.[^.]+$/, ''));
+}
+function sichereFoto() {
+  $('foto').toBlob(b => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${fotoName}_${$('art').value}${foto.bild === bildMit ? '' : '_ohne'}.jpg`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+  }, 'image/jpeg', 0.95);
 }
 async function sende() {
   $('senden').disabled = true; sage('Sende …');
@@ -401,7 +511,7 @@ async function sende() {
       if (!a.ok) throw new Error(await a.text());
     }
     sage('Gespeichert auf dem Mac: ' + ergebnis.name);
-  } catch (e) { sage('Senden nicht möglich (' + e.message + '). Ist das Kabel verbunden? Sonst „Auf dem Handy speichern“.'); }
+  } catch (e) { sage('Senden nicht möglich (' + e.message + '). Ist das Kabel verbunden? Sonst „Aufnahme auf dem Handy speichern“.'); }
   $('senden').disabled = false;
 }
 function sichere() {
@@ -417,6 +527,12 @@ $('sperren').onclick = sperre;
 $('aufnahme').onclick = loeseAus;
 $('senden').onclick = sende;
 $('sichern').onclick = sichere;
+$('rechnen').onclick = () => berechne(ergebnis.video, ergebnis.sensordaten, ergebnis.name);
+$('oeffnen').onclick = () => $('datei').click();
+$('datei').onchange = oeffne;
+$('art').onchange = $('hell').oninput = entwickle;
+$('vergleich').onclick = vergleiche;
+$('fotosichern').onclick = sichereFoto;
 // Senden geht nur, wenn die Seite vom eigenen Mac kommt (sensor/empfang.py).
 $('senden').hidden = location.hostname !== 'localhost';
 navigator.serviceWorker?.register('sw.js');

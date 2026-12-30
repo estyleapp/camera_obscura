@@ -6,7 +6,7 @@
 const Langzeit = (() => {
   'use strict';
   const MESSGROESSE = 640, AUSGABE = 1280, MAX_BILDER = 600;    // lange Bildkante in Pixeln, Speichergrenze
-  const MIN_PUNKTE = 6, MIN_PERSPEKTIVE = 40, MIN_ANTEIL = 0.2, SICHER_ANTEIL = 0.5;
+  const MIN_PUNKTE = 6, MIN_PERSPEKTIVE = 40, MIN_ANTEIL = 0.2, SICHER_ANTEIL = 0.5, MIN_GEWINN = 0.05;
   const pause = () => new Promise(r => setTimeout(r));
 
   // ---------- 3x3-Matrizen, zeilenweise als Liste mit 9 Zahlen
@@ -103,7 +103,7 @@ const Langzeit = (() => {
       for (let v = y; v < Math.min(y + 8, h - rand); v++) for (let u = x; u < Math.min(x + 8, b - rand); u++) { const g = guete(v * b + u); if (g > beste) { beste = g; ort = v * b + u; } }
       alle.push([beste, ort % b, Math.floor(ort / b)]); groesste = Math.max(groesste, beste);
     }
-    return alle.filter(p => p[0] > 0.03 * groesste).sort((p, q) => q[0] - p[0]).slice(0, 250).map(p => [p[1], p[2]]);
+    return alle.filter(p => p[0] > 0.03 * groesste).sort((p, q) => q[0] - p[0]).slice(0, 500).map(p => [p[1], p[2]]);
   }
   function lies({ d, b, h }, x, y) {           // Wert zwischen den Pixeln
     const u = x | 0, v = y | 0, fx = x - u, fy = y - v, i = v * b + u;
@@ -186,7 +186,7 @@ const Langzeit = (() => {
       const p = paare[zufall()], q = paare[zufall()];
       if (Math.hypot(p[2] - q[2], p[3] - q[3]) < 20) continue;
       const m = passe([p, q], false); if (!m) continue;
-      const gut = paare.filter(x => abstand(m, x) < 1.5);
+      const gut = paare.filter(x => abstand(m, x) < 3);
       if (gut.length > beste.length) beste = gut;
     }
     if (beste.length < MIN_PUNKTE || beste.length < 0.4 * paare.length) return null;
@@ -197,10 +197,10 @@ const Langzeit = (() => {
     // Kippt das Handy, ändert sich auch die Perspektive. Nur nutzen, wenn viele Punkte das zeigen.
     if (beste.length >= MIN_PERSPEKTIVE) {
       let gut = beste, p = null;
-      for (let i = 0; i < 4 && gut.length >= MIN_PERSPEKTIVE; i++) { p = passe(gut, true); if (!p) break; gut = paare.filter(x => abstand(p, x) < 1.2); }
+      for (let i = 0; i < 4 && gut.length >= MIN_PERSPEKTIVE; i++) { p = passe(gut, true); if (!p) break; gut = paare.filter(x => abstand(p, x) < 1.5); }
       if (p && gut.length >= MIN_PERSPEKTIVE && streuung(gut) >= 0.15) {
         const weit = Math.max(...[[0, 0], [b, 0], [0, h], [b, h]].map(([x, y]) => { const s = wende(p, x, y), t = wende(m, x, y); return Math.hypot(s[0] - t[0], s[1] - t[1]); }));
-        if (weit < 0.06 * diagonale && median(paare.map(x => abstand(p, x))) < 0.9 * median(paare.map(x => abstand(m, x)))) return { m: p, treffer: gut.length };
+        if (weit < 0.06 * diagonale) return { m: p, treffer: gut.length };
       }
     }
     return { m, treffer: beste.length };
@@ -234,6 +234,34 @@ const Langzeit = (() => {
       }
     }
     return { matrizen, ref };
+  }
+
+  // ---------- Wie gut passen zwei Bilder aufeinander?
+  /** Halbe Größe, schwache Strukturen und helle Lichter zählen gleich viel. */
+  function fuerVergleich(grau, b, h) {
+    const k = halbiere({ d: merkmale(grau, b, h), b, h }), um = weich(weich(k.d.map(x => x * x), k.b, k.h, 5), k.b, k.h, 5);
+    for (let j = 0; j < k.d.length; j++) { const u = Math.sqrt(Math.max(0, um[j])) + 0.01; k.d[j] = Math.min(2, Math.max(-2, k.d[j] / u)) * Math.min(1, u / 0.02); }
+    return k;
+  }
+  /** Ähnlichkeit, 1 = gleich. m: Matrix von p nach q. */
+  function aehnlich(p, q, m, schritt = 3) {
+    const { b, h } = p, rand = Math.round(Math.max(b, h) / 12); let pq = 0, pp = 0, qq = 0;
+    for (let y = rand; y < h - rand; y += schritt) for (let x = rand; x < b - rand; x += schritt) {
+      const n = m[6] * x + m[7] * y + m[8], u = (m[0] * x + m[1] * y + m[2]) / n, v = (m[3] * x + m[4] * y + m[5]) / n, a = p.d[y * b + x];
+      if (!(u >= 0 && v >= 0 && u < b - 1 && v < h - 1)) continue;
+      const c = lies(q, u, v); pq += a * c; pp += a * a; qq += c * c;
+    }
+    return pq / Math.sqrt(pp * qq + 1e-9);
+  }
+  const HALB = [0.5, 0, -0.25, 0, 0.5, -0.25, 0, 0, 1], DOPPELT = invers(HALB);     // Pixelmitten beachten
+  /** Passen die Bilder nach dem Ausrichten besser zur Referenz als ohne? Sonst war es ein Irrtum. */
+  function gewinn(graue, matrizen, ref, b, h) {
+    const alle = matrizen.map((m, i) => m && i !== ref ? i : -1).filter(i => i >= 0), schritt = Math.max(1, alle.length / 40), vorbild = fuerVergleich(graue[ref], b, h), g = [];
+    for (let k = 0; k < alle.length; k += schritt) {
+      const i = alle[Math.floor(k)], bild = fuerVergleich(graue[i], b, h);
+      g.push(aehnlich(vorbild, bild, mal(HALB, mal(invers(matrizen[i]), DOPPELT)), 2) - aehnlich(vorbild, bild, EINS, 2));
+    }
+    return median(g);
   }
 
   // ---------- Bewegungssensor (siehe sensorhilfe.py)
@@ -304,25 +332,12 @@ const Langzeit = (() => {
       if (paare.length < 20) return false;
       const bilder = new Map(); let B, H;
       for (const i of new Set(paare.flat())) {
-        const k = halbiere({ d: merkmale(graue[i], b, h), b, h }); [B, H] = [k.b, k.h];
-        const quadrat = k.d.map(x => x * x), um = weich(weich(quadrat, B, H, 5), B, H, 5);
-        for (let j = 0; j < k.d.length; j++) { const u = Math.sqrt(um[j]) + 0.01; k.d[j] = Math.min(2, Math.max(-2, k.d[j] / u)) * Math.min(1, u / 0.02); }
-        bilder.set(i, k); if (bilder.size % 10 === 0) await pause();
+        const k = fuerVergleich(graue[i], b, h); [B, H] = [k.b, k.h]; bilder.set(i, k); if (bilder.size % 10 === 0) await pause();
       }
-      const rand = Math.round(Math.max(B, H) / 12), SCHRITT = 3;
-      const vergleiche = (p, q, m) => {        // Ähnlichkeit zweier Bilder, 1 = gleich
-        let pq = 0, pp = 0, qq = 0;
-        for (let y = rand; y < H - rand; y += SCHRITT) for (let x = rand; x < B - rand; x += SCHRITT) {
-          const n = m[6] * x + m[7] * y + m[8], u = (m[0] * x + m[1] * y + m[2]) / n, v = (m[3] * x + m[4] * y + m[5]) / n, a = p.d[y * B + x];
-          pp += a * a; if (!(u >= 0 && v >= 0 && u < B - 1 && v < H - 1)) continue;
-          const c = lies(q, u, v); pq += a * c; qq += c * c;
-        }
-        return pq / Math.sqrt(pp * qq + 1e-9);
-      };
       const passung = (versatz, f, jedes = 1) => {
         const lagen = new Map(), hole = i => { if (!lagen.has(i)) lagen.set(i, this.bei(zeiten[i] + versatz)); return lagen.get(i); };
         let s = 0, n = 0;
-        for (let i = 0; i < paare.length; i += jedes, n++) { const [a, c] = paare[i]; s += vergleiche(bilder.get(a), bilder.get(c), invers(Sensor.zwischen(hole(a), hole(c), f * Math.max(B, H), B, H))); }
+        for (let i = 0; i < paare.length; i += jedes, n++) { const [a, c] = paare[i]; s += aehnlich(bilder.get(a), bilder.get(c), invers(Sensor.zwischen(hole(a), hole(c), f * Math.max(B, H), B, H))); }
         return s / n;
       };
       const versaetze = [], werte = [];
@@ -334,7 +349,7 @@ const Langzeit = (() => {
         for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) { const x = f + j * df; if (x > 0.55 && x < 1.3) { const g = passung(versatz + i * dv, x); if (g > neu[0]) neu = [g, versatz + i * dv, x]; } }
         await pause(); if (neu[1] === versatz && neu[2] === f) break; [, versatz, f] = neu;
       }
-      const ohne = paare.reduce((s, [a, c]) => s + vergleiche(bilder.get(a), bilder.get(c), EINS), 0) / paare.length;
+      const ohne = paare.reduce((s, [a, c]) => s + aehnlich(bilder.get(a), bilder.get(c), EINS), 0) / paare.length;
       this.versatz = versatz; this.brennweite = f;
       return this.deutlich >= 0.1 && passung(versatz, f) > ohne;
     }
@@ -346,7 +361,7 @@ const Langzeit = (() => {
 
   // ---------- Entscheiden, womit ausgerichtet wird
   async function plane(graue, zeiten, b, h, daten, melde) {
-    const { matrizen } = await richteAus(graue, b, h, melde);
+    const { matrizen, ref } = await richteAus(graue, b, h, melde);
     const gut = matrizen.filter(Boolean), anteil = gut.length / graue.length, x = b / 2, y = h / 2;
     const weg = median(gut.map(m => { const [u, v] = wende(m, x, y); return Math.hypot(u - x, v - y); }));
     const ruhig = { verfahren: 'keins', text: 'Das Handy stand still, darum war kein Ausrichten nötig.', matrizen: graue.map(() => EINS) };
@@ -358,7 +373,7 @@ const Langzeit = (() => {
       }
     }
     if (anteil < MIN_ANTEIL) return { ...ruhig, text: 'Zu wenig feste Punkte im Bild, darum nicht ausgerichtet. Das passt nur, wenn das Handy still stand.' };
-    if (weg < 0.75 && anteil > 0.9) return ruhig;
+    if (anteil > 0.9 ? weg < 0.75 : gewinn(graue, matrizen, ref, b, h) < MIN_GEWINN) return ruhig;
     return { verfahren: 'bild', text: 'Nach festen Punkten im Bild ausgerichtet.', matrizen };
   }
 
@@ -491,5 +506,5 @@ const Langzeit = (() => {
     const bild = await stapele(plan.matrizen, 0.65, 1);
     return { bild, gesamt: zeiten.length, zeiten, plan, masse: [b, h], gekuerzt: zuviel, ohneAusrichten: () => stapele(zeiten.map(() => EINS), 0, 1) };
   }
-  return { rechne, Sensor };
+  return { rechne, plane, Sensor };
 })();
