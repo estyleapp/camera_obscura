@@ -4,163 +4,272 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Langzeitfoto aus dem Handyvideo</title>
-<meta name="description" content="Aus einem normalen Handyvideo wird ein Langzeitfoto mit Lichtspuren. Probiere den Belichtungsregler aus und teste dein Handy.">
+<meta name="description" content="Aus einem normalen Handyvideo wird ein Langzeitfoto mit Lichtspuren. Probiere den Belichtungsregler aus und mach mit deinem Handy ein eigenes.">
 <meta name="theme-color" content="#0b080a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="bilder/icon_192.png">
+<link rel="apple-touch-icon" href="bilder/icon_192.png">
 <style>
   :root { color-scheme: dark; --nacht: #0b080a; --schild: #00508a; --schild-tief: #003d6b; --weiss: #fff; --matt: #c9c2c0; --rot: #e5241b; --gold: #f3c877;
-    --din: "DIN Alternate", Bahnschrift, "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif; }
+    --spur: linear-gradient(90deg, #6d0d09, var(--rot) 45%, var(--gold) 85%, #fff);
+    --din: "DIN Alternate", Bahnschrift, "Roboto Condensed", sans-serif-condensed, "Arial Narrow", sans-serif;
+    --rand: max(5vw, 18px, (100vw - 1240px) / 2, env(safe-area-inset-left, 0px)); }
   * { box-sizing: border-box; min-width: 0; }
   [hidden] { display: none !important; }
+  html { scroll-padding-top: 72px; }
   body { margin: 0; background: var(--nacht); color: var(--weiss); font: 17px/1.55 system-ui, Roboto, sans-serif; overflow-x: clip; }
-  h1, h2, h3 { font-family: var(--din); font-weight: 700; line-height: 1.05; margin: 0; text-wrap: balance; }
-  h1 { font-size: clamp(2.3rem, 5.2vw, 4.2rem); } h2 { font-size: clamp(1.8rem, 3.6vw, 2.9rem); } h3 { font-size: 1.3rem; }
-  p { margin: 0; max-width: 62ch; text-wrap: pretty; }
+  h1, h2, h3 { font-family: var(--din); font-weight: 700; line-height: 1.02; margin: 0; text-wrap: balance; }
+  h2 { font-size: clamp(2.3rem, 5.6vw, 5rem); letter-spacing: -.01em; } h3 { font-size: 1.35rem; line-height: 1.15; }
+  p { margin: 0; max-width: 60ch; text-wrap: pretty; }
   img, canvas, video { display: block; max-width: 100%; }
   a { color: inherit; }
   :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-  .band { padding: clamp(48px, 7vw, 104px) max(5vw, 18px); }
-  .innen { max-width: 1160px; margin: 0 auto; }
+  .band { padding: clamp(72px, 10vw, 160px) var(--rand); }
+  .innen { max-width: 1240px; margin: 0 auto; }
+  .matt { color: var(--matt); }
+  .klein { font-size: .9rem; color: var(--matt); }
 
-  /* Start */
-  .start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 44vw); min-height: min(100svh, 900px); }
-  .start .text { align-self: center; padding: 40px clamp(24px, 4vw, 64px) 40px max(5vw, 18px, (100vw - 1160px) / 2); display: grid; gap: 24px; }
-  .start .text > p { color: var(--matt); font-size: 1.12rem; }
-  .start .bild { position: relative; overflow: hidden; }
-  #spuren { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-  .start .bild::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--nacht), transparent 22%); pointer-events: none; }
-  .zeit { display: grid; gap: 4px; }
-  .zeit output { font: 700 clamp(2.4rem, 5vw, 3.6rem)/1 var(--din); font-variant-numeric: tabular-nums; }
-  .zeit small { font-size: .95rem; color: var(--matt); }
-  /* Die Reglerspur ist selbst eine Lichtspur */
-  #zeit { appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: grab; --p: 100%; }
-  #zeit::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6d0d09, var(--rot) 45%, var(--gold) 85%, #fff) 0 / var(--p) 100% no-repeat, #3a3133; }
-  #zeit::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6d0d09, var(--rot) 45%, var(--gold) 85%, #fff) 0 / var(--p) 100% no-repeat, #3a3133; }
-  #zeit::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px #fff3, 0 0 26px 6px #f3c87788; }
-  #zeit::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px #fff3, 0 0 26px 6px #f3c87788; }
-
-  .knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 24px; border: 2px solid #fff; border-radius: 10px; background: #fff; color: var(--schild-tief); font: 700 1.1rem/1.2 var(--din); text-decoration: none; cursor: pointer; }
-  .knopf:hover { background: #dcebf6; } .knopf.leise { background: none; color: #fff; } .knopf.leise:hover { background: #ffffff1f; }
+  .knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 10px 26px; border: 2px solid #fff; border-radius: 10px; background: #fff; color: #14181b; font: 700 1.12rem/1.2 var(--din); text-decoration: none; cursor: pointer; transition: background .15s, transform .15s; }
+  .knopf:hover { background: #dcebf6; } .knopf:active { transform: scale(.98); }
+  .knopf.leise { background: none; color: #fff; } .knopf.leise:hover { background: #ffffff1f; }
   .knopf:disabled { opacity: .5; cursor: not-allowed; }
-  .start .knopf { justify-self: start; }
 
-  /* Mond */
-  .mond { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-  .mond .text { display: grid; gap: 18px; } .mond .text p { color: var(--matt); }
-  .paar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  figure { margin: 0; } figure img { width: 100%; height: auto; } figcaption { padding-top: 10px; font-size: .95rem; color: var(--matt); } figcaption b { display: block; color: #fff; font: 700 1.15rem var(--din); }
+  /* Leiste oben */
+  .leiste b { position: absolute; z-index: 1; top: calc(20px + env(safe-area-inset-top, 0px)); left: var(--rand); font: 700 1.15rem var(--din); }
+  .leiste a { position: fixed; z-index: 10; top: calc(12px + env(safe-area-inset-top, 0px)); right: var(--rand); min-height: 44px; padding: 8px 18px; font-size: 1rem; box-shadow: 0 4px 24px #0b080a99; transition: opacity .2s, visibility .2s; }
+  .leiste a.weg { opacity: 0; visibility: hidden; }
+
+  /* Start: Der Fluchtpunkt der Autobahn liegt immer an derselben Stelle, der Himmel darüber gehört dem Titel. */
+  .start { --b: max(100vw, 43svh); --flucht: 50svh; position: relative; height: 100svh; min-height: 340px; overflow: hidden; isolation: isolate; }
+  #spuren { position: absolute; z-index: -2; left: 50%; top: calc(var(--flucht) - .2 * 1.77 * var(--b)); width: var(--b); max-width: none; height: auto; translate: -50% 0; transform-origin: 58% 20%;
+    -webkit-mask-image: linear-gradient(transparent, #000 12%); mask-image: linear-gradient(transparent, #000 12%); }
+  .start::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: linear-gradient(0deg, var(--nacht) 3%, #0b080ab3 20%, #0b080a00 42%); }
+  .start h1 { position: absolute; inset: calc(84px + env(safe-area-inset-top, 0px)) var(--rand) auto; font-size: clamp(2.7rem, min(8.4vw, 14.5svh), 8rem); line-height: .94; letter-spacing: -.015em; }
+  .start h1 span { display: block; }
+  .zeit { position: absolute; inset: auto var(--rand) calc(26px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 28px; align-items: end; }
+  .zeit label, .zeit small { font-size: .95rem; color: #ece6e3; } .zeit small { text-align: right; } .zeit label { grid-column: 1 / -1; }
+  .zeit output { font: 700 clamp(2.6rem, 6vw, 5rem)/.95 var(--din); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .zeit input { grid-column: 1 / -1; }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) {
+    #spuren { animation: fahrt linear both; animation-timeline: scroll(); animation-range: 0 100svh; }
+    .start h1 { animation: steigen linear both; animation-timeline: scroll(); animation-range: 0 70svh; }
+    @keyframes fahrt { to { transform: scale(1.9); } } @keyframes steigen { to { translate: 0 -9svh; opacity: 0; } }
+  } }
+
+  /* Regler: Die Spur ist selbst eine Lichtspur */
+  .licht { appearance: none; width: 100%; height: 48px; margin: 0; background: none; cursor: grab; --p: 100%; }
+  .licht::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--spur) 0 / var(--p) 100% no-repeat, #ffffff33; }
+  .licht::-moz-range-track { height: 6px; border-radius: 3px; background: var(--spur) 0 / var(--p) 100% no-repeat, #ffffff33; }
+  .licht::-webkit-slider-thumb { appearance: none; width: 30px; height: 30px; margin-top: -12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 6px #fff3, 0 0 34px 10px #f3c87799; }
+  .licht::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 6px #fff3, 0 0 34px 10px #f3c87799; }
+
+  /* Bilderstapel: schiebt sich beim Scrollen zum Foto zusammen */
+  .stapel { position: relative; }
+  .buehne { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 16px; min-height: 100svh; padding: 84px var(--rand) 28px; overflow: clip; }
+  .buehne h2 { max-width: 14em; }
+  .karten { position: relative; min-height: 300px; isolation: isolate; --h: min(56svh, 86vw, 640px); }
+  .karten img { position: absolute; left: 50%; top: 50%; height: var(--h); width: calc(var(--h) * .565); max-width: none; margin: calc(var(--h) / -2) 0 0 calc(var(--h) * -.2825); object-fit: cover; border-radius: 6px; mix-blend-mode: lighten; box-shadow: 0 0 0 1px #ffffff2e; }
+  .karten #fertigbild { opacity: 0; mix-blend-mode: normal; }
+  .schritte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .schritte li { display: grid; gap: 6px; align-content: start; padding-top: 14px; position: relative; } .schritte p { color: var(--matt); font-size: 1rem; }
+  .schritte li::before, .schritte li::after { content: ""; position: absolute; inset: 0 0 auto; height: 4px; border-radius: 2px; background: #ffffff26; } .schritte li::after { background: var(--spur); transform: scaleX(var(--f, 1)); transform-origin: left; }
+  .lebt { height: 340svh; } .lebt .buehne { position: sticky; top: 0; height: 100svh; min-height: 0; }
+
+  /* Vergleich zum Aufziehen */
+  .kopf { display: grid; gap: 18px; margin-bottom: clamp(32px, 5vw, 64px); }
+  .paare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px) clamp(24px, 4vw, 56px); }
+  figure { margin: 0; display: grid; gap: 16px; align-content: start; } figcaption { display: grid; gap: 8px; color: var(--matt); } figcaption h3 { color: #fff; font-size: clamp(1.4rem, 2.2vw, 1.9rem); }
+  .wisch { --x: 50%; position: relative; aspect-ratio: 440 / 580; border-radius: 10px; overflow: hidden; background: #000; touch-action: pan-y; }
+  .wisch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .wisch img + img { clip-path: inset(0 0 0 var(--x)); }
+  .wisch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .wisch i { position: absolute; top: 0; bottom: 0; left: var(--x); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 22px 3px #f3c877b3; pointer-events: none; }
+  .wisch i::after { content: ""; position: absolute; top: 50%; left: 50%; width: 48px; height: 48px; translate: -50% -50%; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%230b080a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 16l-8 8 8 8M29 16l8 8-8 8'/%3E%3C/svg%3E"); }
+  .wisch:focus-within { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .wisch span { position: absolute; top: 14px; padding: 5px 12px; border-radius: 6px; background: #0b080acc; font: 700 1rem var(--din); pointer-events: none; } .wisch span:first-of-type { left: 14px; } .wisch span:last-of-type { right: 14px; }
+
+  /* Bildarten: drei Bilder randlos nebeneinander */
+  .arten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .arten figure { position: relative; height: min(100svh, 62vw); overflow: hidden; } .arten img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; }
+  .arten figcaption { position: absolute; inset: auto 0 0; padding: 120px clamp(16px, 2.4vw, 36px) clamp(18px, 2.4vw, 34px); background: linear-gradient(transparent, #0b080af2 62%); color: #e4dedb; }
+  .arten h3 { font-size: clamp(1.6rem, 3vw, 2.8rem); }
 
   /* Messung */
-  .messung { background: #eef0f1; color: #17191b; }
-  .messung .innen { display: grid; gap: 36px; } .messung p { color: #43494e; }
-  .kopf { display: grid; gap: 14px; }
-  .reihe { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 6px 28px; align-items: center; padding: 18px 0; border-top: 1px solid #c5cace; }
-  .balken { display: grid; gap: 6px; font-size: .95rem; font-variant-numeric: tabular-nums; }
-  .balken div { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-  .balken i { flex: 0 1 auto; height: 16px; min-width: 3px; background: #9aa3aa; } .balken .nach i { background: var(--rot); } .balken .nach { font-weight: 700; }
+  .hand { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+  .hand > div { display: grid; gap: 22px; } #handspur { width: 100%; aspect-ratio: 6 / 5; }
+  .gross { font: 700 clamp(4.4rem, 11vw, 10rem)/.82 var(--din); letter-spacing: -.03em; font-variant-numeric: tabular-nums; display: block; }
+  .zahl { display: grid; gap: 10px; } .zahl.nach .gross { text-shadow: 0 0 60px #f3c87799; }
+  .reihen { margin-top: clamp(56px, 8vw, 112px); display: grid; gap: 0; }
+  .reihe { display: grid; grid-template-columns: minmax(0, 17em) minmax(0, 1fr); gap: 10px 36px; align-items: center; padding: 26px 0; border-top: 1px solid #ffffff2b; }
+  .balken { display: grid; gap: 12px; font-variant-numeric: tabular-nums; }
+  .balken div { display: flex; align-items: center; gap: 14px; white-space: nowrap; color: var(--matt); }
+  .balken i { flex: 0 1 auto; height: 8px; min-width: 8px; border-radius: 4px; background: var(--spur); } .balken .nach { color: #fff; font: 700 1.35rem var(--din); } .balken .nach i { background: #fff; box-shadow: 0 0 18px 5px #f3c877a6; }
 
   /* Aufnahme: wie ein Autobahnschild */
-  .aufnahme { background: var(--schild); }
-  .aufnahme .innen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
-  .aufnahme .text { display: grid; gap: 20px; } .aufnahme ol { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; }
-  .geraet h3 { font-size: 1.6rem; } .geraet { background: var(--schild-tief); border: 3px solid #fff; border-radius: 18px; padding: 16px; display: grid; gap: 14px; }
-  #bild { display: none; width: 100%; max-height: 62svh; object-fit: contain; background: #001d33; border-radius: 8px; } .kamera-an #bild { display: block; }
+  .aufnahme { background: var(--schild); padding-inline: max(14px, 1.4vw); padding-block: max(14px, 1.4vw); }
+  .schild { border: clamp(4px, .5vw, 7px) solid #fff; border-radius: clamp(20px, 2.6vw, 40px); padding: clamp(36px, 6vw, 96px) max(4vw, 14px); }
+  .schild .innen { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 88px); align-items: start; }
+  .aufnahme .text { display: grid; gap: 26px; } .aufnahme ol { list-style: none; margin: 0; padding: 0; display: grid; }
+  .aufnahme li { padding: 18px 0; border-top: 2px solid #ffffff59; display: grid; gap: 4px; }
+  .geraet { background: #04121f; border-radius: 34px; padding: 14px; display: grid; gap: 14px; box-shadow: 0 30px 60px -20px #00182bcc; }
+  .geraet > :not(.sucher) { margin-inline: 6px; } .geraet > :last-child { margin-bottom: 8px; }
+  .sucher { position: relative; aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; background: #000; }
+  .sucher > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; opacity: .62; }
+  .sucher::after { content: ""; position: absolute; inset: 22px; pointer-events: none; --e: #fff 0 0; --l: 34px 3px no-repeat; --s: 3px 34px no-repeat;
+    background: linear-gradient(var(--e)) 0 0 / var(--l), linear-gradient(var(--e)) 0 0 / var(--s), linear-gradient(var(--e)) 100% 0 / var(--l), linear-gradient(var(--e)) 100% 0 / var(--s), linear-gradient(var(--e)) 0 100% / var(--l), linear-gradient(var(--e)) 0 100% / var(--s), linear-gradient(var(--e)) 100% 100% / var(--l), linear-gradient(var(--e)) 100% 100% / var(--s); }
+  #bild { display: none; width: 100%; height: 100%; object-fit: contain; } .kamera-an #bild { display: block; } .kamera-an .sucher > img { display: none; } .kamera-an .sucher { aspect-ratio: auto; height: min(62svh, 620px); scroll-margin: 14px; }
+  #zaehler { position: absolute; inset: 0; display: grid; place-items: center; font: 700 clamp(8rem, 24vw, 13rem)/1 var(--din); text-shadow: 0 0 50px #000; }
+  #laufzeit { position: absolute; z-index: 1; inset: auto 0 0; height: 8px; background: var(--spur); transform: scaleX(0); transform-origin: left; } .laeuft-15 #laufzeit { animation: laufzeit 15s linear both; } @keyframes laufzeit { to { transform: scaleX(1); } }
   #status { min-height: 3.1em; } .knoepfe { display: grid; gap: 10px; } #fertig { display: grid; gap: 10px; }
-  #aufnahme { background: var(--rot); border-color: #fff; color: #fff; } #aufnahme:hover { background: #c81a12; } #aufnahme.laeuft { background: #fff; color: #b3140d; }
+  #start, #aufnahme { min-height: 64px; font-size: 1.3rem; background: var(--rot); border-color: var(--rot); color: #fff; } #start:hover, #aufnahme:hover { background: #c81a12; }
+  #start::before, #aufnahme::before { content: ""; width: 16px; height: 16px; margin-right: 12px; border-radius: 50%; background: #fff; }
+  #aufnahme.laeuft { background: #fff; color: #b3140d; } #aufnahme.laeuft::before { border-radius: 3px; background: #b3140d; }
   #regler label { display: block; margin-top: 12px; } #regler input { width: 100%; height: 40px; accent-color: #fff; }
   .versuch { display: grid; gap: 12px; } .versuch label { display: grid; gap: 6px; }
-  .versuch select, .labor select { min-height: 48px; padding: 8px 12px; border: 2px solid #fff; border-radius: 10px; background: var(--schild-tief); color: #fff; font: inherit; }
+  .versuch select, .labor select { min-height: 48px; padding: 8px 12px; border: 2px solid #ffffff8c; border-radius: 10px; background: #04121f; color: #fff; font: inherit; }
   .versuch .haken { grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 48px; } .haken input { width: 24px; height: 24px; margin: 0; accent-color: #fff; }
-  .wackeln { display: grid; gap: 6px; font-variant-numeric: tabular-nums; } .wackeln div { height: 12px; border-radius: 6px; background: #001d33; overflow: hidden; }
+  .wackeln { display: grid; gap: 6px; font-variant-numeric: tabular-nums; } .wackeln div { height: 10px; border-radius: 5px; background: #ffffff24; overflow: hidden; }
   .wackeln i { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; transform: scaleX(0); } .wackeln i.stark { background: var(--gold); }
-  .labor { display: grid; gap: 14px; } .labor canvas { width: 100%; height: auto; max-height: 80svh; object-fit: contain; border-radius: 8px; background: #001d33; } .labor label { display: grid; gap: 6px; }
-  .labor input { width: 100%; height: 40px; accent-color: #fff; } .labor progress { width: 100%; height: 12px; accent-color: #fff; } .rechnet #bild { display: none; }
-  summary { cursor: pointer; padding: 10px 0; font: 700 1.1rem var(--din); } table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .labor { display: grid; gap: 14px; } .labor canvas { width: 100%; height: auto; max-height: 80svh; object-fit: contain; border-radius: 12px; background: #000; } .labor label { display: grid; gap: 6px; }
+  .labor input { width: 100%; height: 40px; accent-color: #fff; }
+  .labor progress { appearance: none; width: 100%; height: 10px; border: 0; border-radius: 5px; overflow: hidden; background: #ffffff24; } .labor progress::-webkit-progress-bar { background: none; } .labor progress::-webkit-progress-value { background: var(--spur); } .labor progress::-moz-progress-bar { background: var(--spur); }
+  .rechnet .sucher, .foto-da .sucher, .rechnet .wackeln, .foto-da .wackeln { display: none; }
+  summary { cursor: pointer; padding: 12px 0; font: 700 1.15rem var(--din); } table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  details p + p { margin-top: 12px; }
   td { padding: 8px 8px 8px 0; border-top: 1px solid #ffffff40; vertical-align: top; hyphens: auto; } td:first-child { width: 48%; }
 
-  footer { font-size: .95rem; color: var(--matt); } footer .innen { display: flex; flex-wrap: wrap; gap: 10px 48px; justify-content: space-between; }
+  footer.band { padding-block: 48px; font-size: .95rem; color: var(--matt); } footer .innen { display: flex; flex-wrap: wrap; gap: 10px 48px; justify-content: space-between; }
 
   @media (max-width: 760px) {
-    .start { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-    .start .bild { order: -1; height: 56svh; min-height: 320px; } .start .bild::after { background: linear-gradient(0deg, var(--nacht), transparent 26%); }
-    .start .text { max-width: none; padding: 4px 18px 44px; gap: 18px; }
-    .start .zeit { order: -1; }
-    .mond, .aufnahme .innen { grid-template-columns: minmax(0, 1fr); }
-    .reihe { grid-template-columns: minmax(0, 1fr); } .knopf { width: 100%; }
+    .start { --flucht: 47svh; } .start h1 { font-size: clamp(2.6rem, min(13.4vw, 9svh), 5rem); }
+    .zeit { grid-template-columns: minmax(0, 1fr); } .zeit small { text-align: left; }
+    .schritte { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .lebt .schritte li { grid-area: 1 / 1; opacity: 0; transition: opacity .25s; } .lebt .schritte li.jetzt { opacity: 1; }
+    .paare, .hand, .schild .innen, .reihe { grid-template-columns: minmax(0, 1fr); }
+    .arten { grid-template-columns: minmax(0, 1fr); } .arten figure { height: 112vw; } .arten figcaption { padding-top: 70px; }
+    .aufnahme .text { display: contents; } .geraet { order: 1; } .text > p:first-of-type ~ * { order: 2; } .schild .innen { gap: 24px; } .sucher { aspect-ratio: 1; } .kamera-an .sucher { height: 48svh; }
+    .hand .zahlen { grid-template-columns: 1fr 1fr; } .geraet .knopf, .text > .knopf { width: 100%; }
   }
+  @media (max-height: 520px) { .lebt, .lebt .buehne { height: auto; } .lebt .buehne { position: relative; } .karten { min-height: 0; height: 78svh; --h: 74svh; } .start h1 { font-size: min(7vw, 13svh); inset-block-start: 62px; } .zeit output { font-size: 2.2rem; } }
+  @media (prefers-reduced-motion: reduce) { .knopf, .schritte li { transition: none !important; } }
 </style>
 </head>
 <body>
+<header class="leiste"><b>Langzeitfoto</b><a class="knopf" href="#aufnehmen">Foto machen</a></header>
 <main>
 <section class="start">
-  <div class="text">
-    <h1>Aus einem Handyvideo wird ein Langzeitfoto</h1>
-    <p>Das Programm legt die Einzelbilder eines Videos übereinander. Aus fahrenden Autos werden Lichtspuren, ganz ohne Spezialkamera. Damit die Spuren keine Lücken haben, berechnet es zwischen zwei Einzelbildern drei Zwischenbilder.</p>
-    <div class="zeit">
-      <label for="zeit">Belichtungszeit</label>
-      <output id="dauer" for="zeit">12,0 Sekunden</output>
-      <input id="zeit" type="range" min="0" max="12" step="0.05" value="12">
-      <small id="anzahl">239 Einzelbilder übereinander</small>
-    </div>
-    <a class="knopf leise" href="#aufnehmen">Handy testen</a>
+  <canvas id="spuren" width="478" height="846" role="img" aria-label="Autobahn bei Nacht: Je länger die Belichtungszeit, desto mehr Lichtspuren ziehen sich über die Fahrbahn."></canvas>
+  <h1><span>Aus einem Handyvideo</span> <span>wird ein Langzeitfoto</span></h1>
+  <div class="zeit">
+    <label for="zeit">Belichtungszeit</label>
+    <output id="dauer" for="zeit">12,0 Sekunden</output>
+    <small id="anzahl">239 Einzelbilder übereinander</small>
+    <input class="licht" id="zeit" type="range" min="0" max="12" step="0.05" value="12">
   </div>
-  <div class="bild"><canvas id="spuren" width="478" height="846" role="img" aria-label="Autobahn bei Nacht: Je länger die Belichtungszeit, desto mehr Lichtspuren ziehen sich über die Fahrbahn."></canvas></div>
+</section>
+
+<section class="stapel" id="stapel">
+  <div class="buehne">
+    <h2>239 Bilder werden zu einem</h2>
+    <div class="karten" id="karten" role="img" aria-label="Zwölf Einzelbilder aus dem Video schieben sich übereinander und ergeben das fertige Foto mit Lichtspuren.">
+      <img src="bilder/einzel_00.webp" width="320" height="566" alt="">
+      <img src="bilder/einzel_01.webp" width="320" height="566" alt="">
+      <img src="bilder/einzel_02.webp" width="320" height="566" alt="">
+      <img src="bilder/einzel_03.webp" width="320" height="566" alt="">
+      <img src="bilder/einzel_04.webp" width="320" height="566" alt="">
+      <img src="bilder/einzel_05.webp" width="320" height="566" alt="">
+      <img src="bilder/einzel_06.webp" width="320" height="566" alt="">
+      <img src="bilder/einzel_07.webp" width="320" height="566" alt="">
+      <img src="bilder/einzel_08.webp" width="320" height="566" alt="">
+      <img src="bilder/einzel_09.webp" width="320" height="566" alt="">
+      <img src="bilder/einzel_10.webp" width="320" height="566" alt="">
+      <img src="bilder/einzel_11.webp" width="320" height="566" alt="">
+      <img id="fertigbild" src="bilder/spur_24.webp" alt="">
+    </div>
+    <ol class="schritte" id="schritte">
+      <li><h3>Filmen</h3><p>Jedes Einzelbild zeigt die Autos nur für einen kurzen Moment. Hier siehst du zwölf davon. Das Wackeln ist zum Erklären nachgestellt.</p></li>
+      <li><h3>Ausrichten</h3><p>Das Programm sucht feste Punkte, misst die Bewegung und schiebt jedes Bild an die richtige Stelle.</p></li>
+      <li><h3>Belichten</h3><p>Für jeden Punkt zählt der hellste Wert. So wird aus vielen Scheinwerfern eine Lichtspur. Berechnete Zwischenbilder schließen die Lücken.</p></li>
+    </ol>
+  </div>
 </section>
 
 <section class="band">
-  <div class="innen mond">
-    <div class="text">
-      <h2>Aus der Hand gefilmt, Bild für Bild ausgerichtet</h2>
-      <p>Ohne Stativ wackelt jedes Video. Deshalb sucht das Programm feste Punkte wie Laternen und Mond, misst die Bewegung und schiebt jedes Bild an die richtige Stelle.</p>
-      <p>Hier passten 55 von 197 Einzelbildern zusammen. In den übrigen war der Mond meist gar nicht oder nur verwischt zu sehen. Zusammengerechnet zeigen sie Wolken und eine Spiegelung, die im Einzelbild im Dunkeln verschwinden. Was nur in wenigen Bildern hell ist, lässt das Programm weg. So bleiben die Lichter am Ufer kleine Punkte.</p>
-    </div>
-    <div class="paar">
-      <figure><img src="bilder/mond_einzelbild.webp" width="440" height="580" alt="Einzelbild: fast schwarze Nacht mit kleinem Mond"><figcaption><b>Ein Einzelbild</b>direkt aus dem Video</figcaption></figure>
-      <figure><img src="bilder/mond_langzeit.webp" width="440" height="580" alt="Langzeitbild: Wolken rund um den Mond, Lichter am Ufer und Spiegelung sind sichtbar"><figcaption><b>55 Bilder zusammen</b>ausgerichtet, bereinigt und aufgehellt</figcaption></figure>
+  <div class="innen">
+    <div class="kopf"><h2>Zieh den Strich und sieh den Unterschied</h2></div>
+    <div class="paare">
+      <figure>
+        <div class="wisch"><img src="bilder/mond_langzeit.webp" width="440" height="580" alt="Langzeitbild: Wolken rund um den Mond, Lichter am Ufer und Spiegelung sind sichtbar"><img src="bilder/mond_einzelbild.webp" width="440" height="580" alt="Einzelbild: fast schwarze Nacht mit kleinem Mond"><i></i><span>55 Bilder</span><span>1 Bild</span><input type="range" min="0" max="100" value="50" aria-label="Vergleich Mond: links 55 Bilder zusammen, rechts ein Einzelbild"></div>
+        <figcaption><h3>Mond am Wasser</h3><p>Zusammengerechnet erscheinen Wolken und eine Spiegelung, die im Einzelbild im Dunkeln verschwinden. 55 von 197 Bildern passten zusammen. In den übrigen war der Mond meist gar nicht oder nur verwischt zu sehen.</p></figcaption>
+      </figure>
+      <figure>
+        <div class="wisch"><img src="bilder/sensor_mit.webp" width="540" height="712" alt="Mit Bewegungssensor: Fahrbahnrand und Lichter sind klar zu erkennen"><img src="bilder/sensor_ohne.webp" width="540" height="712" alt="Ohne Bewegungssensor: Lichter und Fahrbahnrand sind vielfach verwischt"><i></i><span>Mit Sensor</span><span>Ohne Sensor</span><input type="range" min="0" max="100" value="50" aria-label="Vergleich Autobahn: links mit Bewegungssensor, rechts ohne"></div>
+        <figcaption><h3>Verwackelte Autobahn</h3><p>Nachts bewegt sich fast alles, was leuchtet. Dem Programm fehlt der feste Bezug, der Bewegungssensor im Handy liefert ihn. Für diesen Versuch wurde eine echte Handbewegung auf ein ruhiges Video übertragen. Eine echte Nachtaufnahme aus der Hand steht noch aus.</p></figcaption>
+      </figure>
     </div>
   </div>
 </section>
 
-<section class="band messung">
+<section aria-label="Bildarten">
+  <div class="arten">
+    <figure><img src="bilder/art_foto.webp" width="478" height="846" loading="lazy" alt="Autobahn mit weichen Lichtern und natürlicher Umgebung"><figcaption><h3>Foto</h3><p>Weiche Lichter, natürliche Umgebung.</p></figcaption></figure>
+    <figure><img src="bilder/spur_24.webp" width="478" height="846" loading="lazy" alt="Autobahn mit hellen, durchgehenden Lichtspuren"><figcaption><h3>Lichtspuren</h3><p>Der hellste Moment jedes Punktes bleibt.</p></figcaption></figure>
+    <figure><img src="bilder/art_zeit.webp" width="478" height="846" loading="lazy" alt="Autobahn mit Lichtspuren in Regenbogenfarben"><figcaption><h3>Zeitfarben</h3><p>Die Farbe verrät, wann ein Auto fuhr. Das kann bisher nur das Programm am Computer.</p></figcaption></figure>
+  </div>
+</section>
+
+<section class="band">
   <div class="innen">
-    <div class="kopf">
-      <h2>Am Tag bleibt vom Wackeln fast nichts übrig</h2>
-      <p>Testvideos wurden künstlich und mit bekannter Bewegung verwackelt. Gemessen wurde, wie weit feste Punkte danach noch streuen.</p>
+    <div class="kopf"><h2>Am Tag bleibt vom Wackeln fast nichts übrig</h2></div>
+    <div class="hand">
+      <canvas id="handspur" role="img" aria-label="Lichtspur einer echten Handbewegung: ein Knäuel aus Schleifen, gemessen über 15 Sekunden"></canvas>
+      <div class="zahlen">
+        <div class="zahl"><span class="gross">52</span><p class="matt">Pixel Unschärfe kommen ohne Ausrichten dazu.</p></div>
+        <div class="zahl nach"><span class="gross">1,0</span><p class="matt">Pixel sind es nach dem Ausrichten.</p></div>
+      </div>
     </div>
-    <div id="messwerte">
+    <p class="matt" style="margin-top:28px">Die Lichtspur zeigt, wie sich ein Handy in der Hand bewegt hat. Es wurde 15 Sekunden lang absichtlich gewackelt. Gefilmt wurde ein Bücherregal am Tag.</p>
+    <div class="reihen" id="messwerte">
       <div class="reihe"><h3>Tag, starkes Wackeln</h3><div class="balken"><div><i style="width:40.3%"></i>17,2 Pixel vorher</div><div class="nach"><i style="width:.1%"></i>0,04 Pixel nachher</div></div></div>
       <div class="reihe"><h3>Nacht mit festen Lichtern, starkes Wackeln</h3><div class="balken"><div><i style="width:40.3%"></i>17,2 Pixel vorher</div><div class="nach"><i style="width:.2%"></i>0,1 Pixel nachher</div></div></div>
       <div class="reihe"><h3>Autobahn bei Nacht, mit Bewegungssensor</h3><div class="balken"><div><i style="width:70%"></i>29,9 Pixel vorher</div><div class="nach"><i style="width:13.3%"></i>5,7 Pixel nachher</div></div></div>
     </div>
-    <p>Auf der nächtlichen Autobahn bewegt sich fast alles, was leuchtet. Dem Programm fehlt der feste Bezug. Der Bewegungssensor im Handy liefert ihn. Für diesen Versuch wurde die Bewegung einer echten Aufnahme aus der Hand auf ein ruhiges Autobahnvideo übertragen. Eine echte Nachtaufnahme aus der Hand steht noch aus.</p>
+    <p class="matt">Diese drei Videos wurden künstlich und mit bekannter Bewegung verwackelt. Gemessen wurde, wie weit feste Punkte danach noch streuen.</p>
   </div>
 </section>
 
-<section class="band aufnahme" id="aufnehmen">
-  <div class="innen">
+<section class="aufnahme" id="aufnehmen">
+  <div class="schild"><div class="innen">
     <div class="text">
       <h2>Mach dein eigenes Langzeitfoto</h2>
-      <p>Hier nimmst du Video und Bewegungssensor gleichzeitig auf, und dein Handy rechnet daraus gleich ein Foto. Ein fertiges Video kannst du auch öffnen. Am besten klappt es mit Chrome auf Android.</p>
+      <p>Dein Handy nimmt Video und Bewegungssensor gleichzeitig auf und rechnet daraus gleich ein Foto. Am besten klappt es mit Chrome auf Android.</p>
       <ol>
-        <li>Suche dir ein Motiv, in dem sich etwas bewegt: Autos, Wasser oder Menschen. Etwas Festes sollte auch im Bild sein.</li>
-        <li>Filme etwa 15 Sekunden. Die Hinweise unter dem Kamerabild sagen dir, ob es ruhig genug ist.</li>
-        <li>Tippe auf „Foto berechnen“. Das Video läuft dabei zweimal durch, danach siehst du das Ergebnis.</li>
-        <li>Für die Forschung speicherst du die Aufnahme. Es entstehen ein Video und eine Datei mit den Sensorwerten.</li>
-        <li>Für einen Vergleich filmst du dasselbe Motiv auf dem Stativ, angelehnt und freihändig. Wähle vor jeder Aufnahme aus, wie du das Handy hältst.</li>
+        <li><h3>Motiv suchen</h3><p>Etwas soll sich bewegen: Autos, Wasser oder Menschen. Etwas Festes sollte auch im Bild sein.</p></li>
+        <li><h3>15 Sekunden filmen</h3><p>Die Hinweise unter dem Kamerabild sagen dir, ob es ruhig genug ist.</p></li>
+        <li><h3>Foto berechnen</h3><p>Das Video läuft zweimal durch, danach siehst du das Ergebnis.</p></li>
       </ol>
       <p><strong>Deine Aufnahme bleibt auf deinem Gerät.</strong> Auch das Foto entsteht dort. Diese Seite lädt nichts hoch.</p>
+      <button class="knopf leise" id="einrichten" hidden>Als App auf dem Handy einrichten</button>
+      <details>
+        <summary>Mithelfen bei der Forschung</summary>
+        <p>Speichere die Aufnahme. Es entstehen ein Video und eine Datei mit den Sensorwerten.</p>
+        <p>Für einen Vergleich filmst du dasselbe Motiv auf dem Stativ, angelehnt und freihändig. Wähle vor jeder Aufnahme aus, wie du das Handy hältst.</p>
+      </details>
     </div>
     <div class="geraet">
-      <h3>Aufnahme mit Sensor</h3>
-      <video id="bild" autoplay playsinline muted aria-label="Kamerabild"></video>
+      <div class="sucher"><img src="bilder/spur_24.webp" width="478" height="846" loading="lazy" alt=""><video id="bild" autoplay playsinline muted aria-label="Kamerabild"></video><div id="zaehler" aria-hidden="true" hidden></div><div id="laufzeit"></div></div>
       <div id="status" role="status">Der Browser fragt gleich, ob er die Kamera benutzen darf.</div>
-      <div class="versuch" id="versuch" hidden>
-        <div class="wackeln" id="wackeln" hidden><span id="wackeltext"></span><div><i id="wackelbalken"></i></div><span id="hinweis"></span></div>
-        <label for="haltung">So halte ich das Handy
-          <select id="haltung"><option value="freihand">Freihändig</option><option value="angelehnt">Angelehnt oder aufgelegt</option><option value="stativ">Auf dem Stativ</option></select>
-        </label>
-        <label class="haken"><input type="checkbox" id="automatik" checked>Nach 3 Sekunden starten und nach 15 Sekunden stoppen</label>
+      <div class="wackeln" id="wackeln" hidden><span id="wackeltext"></span><div><i id="wackelbalken"></i></div><span id="hinweis"></span></div>
+      <div class="labor" id="labor" hidden>
+        <progress id="fortschritt" max="1" value="0" aria-label="Fortschritt"></progress>
+        <div id="ergebnis" class="labor" hidden>
+          <canvas id="foto" role="img" aria-label="Dein Langzeitfoto"></canvas>
+          <label for="art">Bildart
+            <select id="art"><option value="foto">Foto: natürliche Umgebung</option><option value="spuren">Lichtspuren: hellster Wert</option><option value="mittel">Durchschnitt: Wasser und Menschen am Tag</option></select>
+          </label>
+          <label for="hell"><span id="helltext">Helligkeit: 1,0</span><input type="range" id="hell" min="-1.6" max="1.6" step="0.1" value="0"></label>
+          <button class="knopf" id="fotosichern">Foto speichern</button>
+          <button class="knopf leise" id="vergleich">Ohne Ausrichten zeigen</button>
+        </div>
       </div>
       <div class="knoepfe">
         <button class="knopf" id="start">Kamera starten</button>
@@ -174,17 +283,11 @@
         <button class="knopf leise" id="oeffnen">Fertiges Video öffnen</button>
         <input type="file" id="datei" accept="video/*,.json,application/json" multiple hidden>
       </div>
-      <div class="labor" id="labor" hidden>
-        <progress id="fortschritt" max="1" value="0" aria-label="Fortschritt"></progress>
-        <div id="ergebnis" class="labor" hidden>
-          <canvas id="foto" role="img" aria-label="Dein Langzeitfoto"></canvas>
-          <label for="art">Bildart
-            <select id="art"><option value="foto">Foto: natürliche Umgebung</option><option value="spuren">Lichtspuren: hellster Wert</option><option value="mittel">Durchschnitt: Wasser und Menschen am Tag</option></select>
-          </label>
-          <label for="hell"><span id="helltext">Helligkeit: 1,0</span><input type="range" id="hell" min="-1.6" max="1.6" step="0.1" value="0"></label>
-          <button class="knopf" id="fotosichern">Foto speichern</button>
-          <button class="knopf leise" id="vergleich">Ohne Ausrichten zeigen</button>
-        </div>
+      <div class="versuch" id="versuch" hidden>
+        <label for="haltung">So halte ich das Handy
+          <select id="haltung"><option value="freihand">Freihändig</option><option value="angelehnt">Angelehnt oder aufgelegt</option><option value="stativ">Auf dem Stativ</option></select>
+        </label>
+        <label class="haken"><input type="checkbox" id="automatik" checked>Nach 3 Sekunden starten und nach 15 Sekunden stoppen</label>
       </div>
       <details id="technik" hidden>
         <summary>Einstellungen und technische Werte</summary>
@@ -192,7 +295,7 @@
         <table id="faehig"></table>
       </details>
     </div>
-  </div>
+  </div></div>
 </section>
 </main>
 <footer class="band"><div class="innen">
@@ -233,6 +336,66 @@
     };
     film = requestAnimationFrame(lauf);
   }, zeige);
+}
+{ // ---------- Bilderstapel, Vergleiche und Handbewegung
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches, zwischen = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const stapel = document.getElementById('stapel'), feld = document.getElementById('karten'), fertig = document.getElementById('fertigbild'), schritte = [...document.getElementById('schritte').children];
+  const karten = [...feld.querySelectorAll('img:not([id])')], mitte = (karten.length - 1) / 2;
+  const lege = p => {
+    const gerade = zwischen(p, .3, .5), zusammen = zwischen(p, .5, .8), da = zwischen(p, .78, .9), weit = Math.min(feld.clientWidth * .86, 1180) / karten.length;
+    karten.forEach((k, i) => {
+      const s = 1 - zusammen, w = (1 - gerade) * s, x = (i - mitte) * weit * s + Math.sin(i * 12.9) * 16 * w, y = Math.sin(i * 4.7) * 26 * w;
+      k.style.transform = `perspective(1400px) translate3d(${x}px, ${y}px, ${-120 * s}px) rotateY(${-52 * s}deg) rotateZ(${Math.sin(i * 7.3) * 5 * w}deg)`;
+      k.style.opacity = 1 - da;
+    });
+    fertig.style.opacity = da; fertig.style.transform = `scale(${1 + .06 * da})`; fertig.style.boxShadow = `0 0 ${140 * da}px ${10 * da}px #f3c87733`;
+    [[0, .3], [.3, .5], [.5, .9]].forEach(([a, b], i) => { schritte[i].style.setProperty('--f', Math.min(1, Math.max(0, (p - a) / (b - a)))); schritte[i].classList.toggle('jetzt', p >= a && (p < b || i === 2)); });
+  };
+  if (ruhig) { lege(0); schritte.forEach(s => s.style.setProperty('--f', 1)); }
+  else {
+    stapel.classList.add('lebt');
+    let geplant = false;
+    const folge = () => { geplant = false; const r = stapel.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) { const weg = r.height - innerHeight, p = weg > innerHeight ? -r.top / weg : (innerHeight * .7 - r.top) / innerHeight; lege(Math.min(1, Math.max(0, p))); } };
+    const plane = () => { if (!geplant) { geplant = true; requestAnimationFrame(folge); } };
+    addEventListener('scroll', plane, { passive: true }); addEventListener('resize', plane); lege(0); folge();
+  }
+  for (const w of document.querySelectorAll('.wisch')) { const r = w.querySelector('input'); r.addEventListener('input', () => w.style.setProperty('--x', r.value + '%')); }
+
+  // Der Knopf oben ist überflüssig, sobald die Kamera zu sehen ist.
+  const zurKamera = document.querySelector('.leiste a'), kamera = document.getElementById('aufnehmen');
+  let zuletzt = scrollY;
+  // Beim Lesen nach unten stört er auch. Beim Zurückscrollen ist er wieder da.
+  addEventListener('scroll', () => {
+    const y = scrollY; if (Math.abs(y - zuletzt) < 6) return;
+    zurKamera.classList.toggle('weg', kamera.getBoundingClientRect().top < innerHeight * .75 || (y > zuletzt && y > innerHeight * .6)); zuletzt = y;
+  }, { passive: true });
+
+  // Echte Bewegung der Bildmitte in Pixeln, 375 Bilder in 15 Sekunden, aus dem Video gemessen.
+  const WEG = [[93,-4],[85,-2],[78,-1],[70,0],[52,2],[44,2],[34,3],[26,3],[18,3],[12,3],[6,3],[3,3],[1,3],[1,3],[2,3],[4,2],[8,1],[12,0],[18,-2],[23,-4],[30,-6],[36,-8],[43,-10],[50,-13],[59,-16],[69,-20],[78,-24],[86,-28],[92,-31],[96,-35],[99,-38],[98,-40],[96,-43],[93,-44],[89,-46],[85,-48],[78,-49],[70,-51],[62,-52],[53,-54],[45,-55],[36,-57],[27,-59],[17,-60],[7,-62],[-3,-62],[-13,-63],[-22,-63],[-30,-64],[-36,-64],[-39,-63],[-39,-63],[-39,-62],[-36,-62],[-31,-61],[-26,-61],[-19,-60],[-12,-59],[-5,-58],[4,-58],[11,-57],[20,-57],[29,-56],[40,-55],[51,-56],[60,-55],[67,-56],[71,-56],[73,-57],[71,-57],[70,-58],[67,-58],[64,-58],[58,-57],[50,-56],[41,-54],[32,-52],[22,-50],[11,-47],[-1,-45],[-14,-43],[-32,-40],[-51,-36],[-70,-32],[-88,-28],[-105,-23],[-120,-19],[-133,-15],[-145,-12],[-156,-9],[-164,-7],[-171,-5],[-174,-3],[-173,-3],[-170,-3],[-165,-3],[-158,-4],[-150,-6],[-141,-7],[-133,-8],[-123,-10],[-113,-12],[-102,-13],[-90,-15],[-77,-17],[-61,-19],[-43,-21],[-26,-24],[-10,-27],[2,-29],[10,-31],[16,-33],[20,-35],[20,-36],[18,-37],[16,-38],[13,-39],[10,-39],[6,-39],[1,-39],[-4,-39],[-11,-39],[-17,-39],[-23,-39],[-30,-38],[-37,-38],[-45,-37],[-53,-36],[-64,-34],[-75,-31],[-85,-28],[-95,-26],[-103,-23],[-108,-22],[-111,-20],[-111,-19],[-111,-19],[-109,-18],[-104,-17],[-99,-16],[-92,-16],[-85,-15],[-78,-15],[-71,-15],[-64,-16],[-56,-16],[-49,-17],[-41,-19],[-31,-21],[-19,-23],[-6,-24],[6,-26],[17,-28],[28,-30],[36,-31],[42,-33],[45,-34],[45,-35],[43,-36],[41,-37],[38,-38],[35,-38],[32,-38],[28,-38],[24,-37],[19,-37],[13,-36],[7,-34],[1,-33],[-6,-31],[-13,-29],[-21,-27],[-29,-25],[-38,-22],[-46,-20],[-52,-18],[-58,-17],[-62,-15],[-64,-14],[-65,-13],[-64,-12],[-62,-11],[-58,-10],[-52,-8],[-46,-7],[-38,-6],[-31,-5],[-24,-4],[-17,-3],[-10,-2],[-3,-2],[4,-1],[10,-1],[16,-1],[20,-1],[22,-1],[22,0],[22,0],[20,0],[18,1],[16,1],[14,1],[11,1],[7,1],[3,1],[-2,0],[-6,0],[-11,-1],[-16,-2],[-21,-3],[-27,-3],[-33,-3],[-37,-3],[-42,-4],[-45,-4],[-47,-3],[-48,-3],[-48,-3],[-47,-2],[-44,-1],[-39,-1],[-34,0],[-27,0],[-20,1],[-13,1],[-6,1],[2,2],[10,2],[19,2],[29,2],[40,2],[50,2],[60,2],[66,1],[70,1],[71,1],[71,1],[70,1],[68,0],[65,0],[62,0],[59,0],[55,-1],[50,0],[44,0],[37,1],[31,2],[24,4],[18,5],[11,6],[4,7],[-4,7],[-12,8],[-18,9],[-24,9],[-28,10],[-31,11],[-32,12],[-32,13],[-31,14],[-29,16],[-25,17],[-20,18],[-14,18],[-7,19],[-1,19],[6,19],[12,20],[19,20],[27,21],[34,21],[42,21],[50,21],[56,21],[59,21],[59,21],[59,22],[57,22],[55,22],[52,23],[49,23],[45,24],[39,24],[33,25],[26,25],[19,26],[13,26],[7,27],[1,27],[-5,27],[-11,27],[-15,28],[-19,28],[-22,28],[-23,29],[-23,29],[-22,30],[-20,31],[-16,32],[-12,32],[-8,33],[-2,35],[4,36],[10,38],[16,39],[23,41],[30,42],[38,43],[47,44],[57,45],[66,45],[75,46],[83,46],[90,47],[94,47],[96,47],[95,47],[94,47],[91,46],[88,46],[84,45],[80,44],[75,45],[68,44],[60,44],[51,44],[41,44],[31,44],[20,45],[7,46],[-10,47],[-26,48],[-43,50],[-60,51],[-74,54],[-86,56],[-97,58],[-106,61],[-111,63],[-113,66],[-110,68],[-104,70],[-95,72],[-86,74],[-76,75],[-65,76],[-55,77],[-43,78],[-31,78],[-18,78],[-4,79],[13,79],[30,78],[47,78],[62,78],[75,77],[84,77],[92,78],[96,78],[98,79],[97,78],[95,78],[91,78],[87,77],[83,77],[78,76],[70,75],[63,74],[55,71],[46,68],[37,65],[28,64],[16,62],[4,60],[-9,59]];
+  const tafel = document.getElementById('handspur'), farbe = t => { const s = [[109, 13, 9], [229, 36, 27], [243, 200, 119], [255, 255, 255]], i = Math.min(2, Math.floor(t * 3)), f = t * 3 - i; return `rgb(${s[i].map((v, k) => Math.round(v + (s[i + 1][k] - v) * f))})`; };
+  const spanne = k => [Math.min(...WEG.map(p => p[k])), Math.max(...WEG.map(p => p[k]))], [x0, x1] = spanne(0), [y0, y1] = spanne(1);
+  let stand = 1;
+  const male = () => {
+    const d = Math.min(2, devicePixelRatio), b = tafel.clientWidth, h = tafel.clientHeight, s = tafel.getContext('2d');
+    if (tafel.width !== Math.round(b * d)) { tafel.width = Math.round(b * d); tafel.height = Math.round(h * d); }
+    s.setTransform(d, 0, 0, d, 0, 0); s.clearRect(0, 0, b, h); s.globalCompositeOperation = 'lighter'; s.lineCap = s.lineJoin = 'round';
+    const m = Math.min((b - 60) / (x1 - x0), (h - 60) / (y1 - y0)), X = i => b / 2 + (WEG[i][0] - (x0 + x1) / 2) * m, Y = i => h / 2 + (WEG[i][1] - (y0 + y1) / 2) * m, n = Math.max(2, Math.round(stand * (WEG.length - 1)));
+    for (const [dicke, kraft] of [[26, .06], [10, .18], [3.4, 1]]) {
+      s.lineWidth = dicke * Math.min(1, .35 + b / 1000); s.globalAlpha = kraft;
+      for (let i = 1; i < n; i++) { s.strokeStyle = farbe(i / WEG.length); s.beginPath(); s.moveTo((X(i - 1) + X(Math.max(0, i - 2))) / 2, (Y(i - 1) + Y(Math.max(0, i - 2))) / 2); s.quadraticCurveTo(X(i - 1), Y(i - 1), (X(i) + X(i - 1)) / 2, (Y(i) + Y(i - 1)) / 2); s.stroke(); }
+    }
+    s.globalAlpha = 1; const g = s.createRadialGradient(X(n - 1), Y(n - 1), 0, X(n - 1), Y(n - 1), 26); g.addColorStop(0, '#fff'); g.addColorStop(.25, '#f3c877aa'); g.addColorStop(1, '#f3c87700'); s.fillStyle = g; s.fillRect(X(n - 1) - 26, Y(n - 1) - 26, 52, 52);
+  };
+  const groesse = new ResizeObserver(male); groesse.observe(tafel);
+  if (!ruhig) {
+    const blick = new IntersectionObserver(e => {
+      if (!e[0].isIntersecting) return;
+      blick.disconnect(); let anfang;
+      const lauf = jetzt => { anfang ??= jetzt; stand = Math.min(1, (jetzt - anfang) / 4500); male(); if (stand < 1) requestAnimationFrame(lauf); };
+      requestAnimationFrame(lauf);
+    }, { threshold: .35 });
+    blick.observe(tafel);
+  }
 }
 </script>
 <script src="langzeit.js"></script>
@@ -407,10 +570,11 @@ async function sperre() {
 
 // ---------- Aufnahme
 const VORLAUF = 3, DAUER = 15;
+const zaehle = n => { $('zaehler').hidden = !n; $('zaehler').textContent = n || ''; };
 let countdown, stopper;
 function sperreAuswahl(ja) { $('haltung').disabled = $('automatik').disabled = ja; }
 function brichAb() {
-  clearInterval(countdown); countdown = undefined; sperreAuswahl(false);
+  clearInterval(countdown); countdown = undefined; sperreAuswahl(false); zaehle(0);
   $('aufnahme').textContent = 'Aufnahme starten'; sage('Abgebrochen.');
 }
 // Das Antippen verwackelt das Handy. Darum startet die Aufnahme erst nach einer kurzen Pause.
@@ -420,9 +584,11 @@ function loeseAus() {
   sperreAuswahl(true);
   if (!$('automatik').checked) return starteAufnahme();
   let rest = VORLAUF;
-  $('fertig').hidden = $('labor').hidden = true; $('aufnahme').textContent = 'Abbrechen'; sage(`Start in ${rest} …`);
+  $('fertig').hidden = $('labor').hidden = true; document.body.classList.remove('foto-da'); $('aufnahme').textContent = 'Abbrechen'; sage(`Start in ${rest} …`); zaehle(rest);
+  document.querySelector('.sucher').scrollIntoView({ block: 'nearest' });
   countdown = setInterval(() => {
-    if (--rest) return sage(`Start in ${rest} …`);
+    if (--rest) { zaehle(rest); return sage(`Start in ${rest} …`); }
+    zaehle(0);
     clearInterval(countdown); countdown = undefined;
     starteAufnahme();
   }, 1000);
@@ -435,12 +601,13 @@ function starteAufnahme() {
   rekorder = new MediaRecorder(strom, { mimeType: typ, videoBitsPerSecond: 25_000_000 });
   rekorder.onstart = () => {
     beginn = performance.now();
+    document.body.classList.toggle('laeuft-15', $('automatik').checked);
     if ($('automatik').checked) stopper = setTimeout(() => rekorder?.state === 'recording' && rekorder.stop(), DAUER * 1000);
   };
   rekorder.ondataavailable = e => { if (e.data.size) teile.push(e.data); };
   rekorder.onerror = e => sage('Fehler bei der Aufnahme: ' + e.error?.message);
   rekorder.onstop = () => {
-    clearTimeout(stopper); sperreAuswahl(false);
+    clearTimeout(stopper); sperreAuswahl(false); document.body.classList.remove('laeuft-15');
     const d = new Date(), z = n => String(n).padStart(2, '0');
     const name = `aufnahme_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}_${haltung}`;
     const s = spur.getSettings();
@@ -454,7 +621,7 @@ function starteAufnahme() {
     rekorder = null;
     $('fertig').hidden = false; $('aufnahme').textContent = 'Aufnahme starten'; $('aufnahme').classList.remove('laeuft');
   };
-  rekorder.start(1000);
+  rekorder.start(1000); document.body.classList.remove('foto-da');
   $('fertig').hidden = $('labor').hidden = true; $('aufnahme').textContent = 'Aufnahme beenden'; $('aufnahme').classList.add('laeuft');
   sage('Aufnahme läuft …');
 }
@@ -463,12 +630,12 @@ let foto, bildMit, bildOhne, fotoName;
 function sperreKnoepfe(ja) { for (const k of ['start', 'aufnahme', 'oeffnen', 'rechnen', 'sichern', 'senden', 'vergleich']) $(k).disabled = ja; document.body.classList.toggle('rechnet', ja); $('fortschritt').hidden = !ja; }
 const melde = (was, anteil) => { $('fortschritt').value = anteil; const t = `${was} … Lass die Seite offen.`; if ($('status').textContent !== t) sage(t); };
 async function berechne(video, daten, name) {
-  $('labor').hidden = false; $('ergebnis').hidden = true; foto = bildMit = bildOhne = undefined; sperreKnoepfe(true);
+  $('labor').hidden = false; $('ergebnis').hidden = true; document.body.classList.remove('foto-da'); foto = bildMit = bildOhne = undefined; sperreKnoepfe(true);
   try {
     try { wachhalter ??= await navigator.wakeLock?.request('screen'); } catch { /* nicht nötig */ }
     foto = await Langzeit.rechne(video, daten, melde); bildMit = foto.bild; fotoName = name;
     $('hell').value = 0; $('vergleich').textContent = 'Ohne Ausrichten zeigen'; $('vergleich').hidden = foto.plan.verfahren === 'keins';
-    $('ergebnis').hidden = false; entwickle(); $('foto').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    $('ergebnis').hidden = false; document.body.classList.add('foto-da'); entwickle(); $('foto').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     sage(`${bildMit.benutzt} von ${foto.gesamt} Bildern zusammengerechnet. ${foto.plan.text}` + (foto.gekuerzt ? ' Das Video war sehr lang, benutzt wurde nur der Anfang.' : ''));
   } catch (e) { $('labor').hidden = true; sage('Das Foto ließ sich nicht berechnen. ' + e.message); }
   sperreKnoepfe(false);
@@ -536,6 +703,11 @@ $('fotosichern').onclick = sichereFoto;
 // Senden geht nur, wenn die Seite vom eigenen Mac kommt (sensor/empfang.py).
 $('senden').hidden = location.hostname !== 'localhost';
 navigator.serviceWorker?.register('sw.js');
+// Chrome meldet, wenn sich die Seite als App einrichten lässt. Erst dann erscheint der Knopf.
+let einrichten;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); einrichten = e; $('einrichten').hidden = false; });
+addEventListener('appinstalled', () => { $('einrichten').hidden = true; });
+$('einrichten').onclick = () => { einrichten?.prompt(); $('einrichten').hidden = true; };
 </script>
 </body>
 </html>
