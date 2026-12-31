@@ -17,7 +17,9 @@ class Leser(HTMLParser):
 
     def handle_starttag(self, tag, attribute):
         werte = dict(attribute)
-        self.verweise += [werte[k] for k in ("src", "href", "poster") if werte.get(k)]
+        # Links zum Anklicken dürfen auf fremde Seiten zeigen, geladen wird von dort nichts.
+        nur_link = tag == "a" and re.match(r"https://", werte.get("href") or "")
+        self.verweise += [werte[k] for k in ("src", "href", "poster") if werte.get(k) and not nur_link]
         if werte.get("id"):
             self.ids.append(werte["id"])
         if tag == "script":

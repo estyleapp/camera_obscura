@@ -104,6 +104,20 @@
   .balken div { display: flex; align-items: center; gap: 14px; white-space: nowrap; color: var(--matt); }
   .balken i { flex: 0 1 auto; height: 8px; min-width: 8px; border-radius: 4px; background: var(--spur); } .balken .nach { color: #fff; font: 700 1.35rem var(--din); } .balken .nach i { background: #fff; box-shadow: 0 0 18px 5px #f3c877a6; }
 
+  /* Neuheiten und ähnliche Projekte: Ein Licht brennt, wenn ein Projekt das kann. */
+  .neu { border-top: 1px solid #ffffff2b; } .neu .kopf p { font-size: 1.2rem; color: var(--matt); }
+  .neues { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); }
+  .neues li { padding-top: 22px; display: grid; gap: 12px; align-content: start; position: relative; } .neues li::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; border-radius: 3px; background: var(--spur); box-shadow: 0 0 26px #f3c87755; }
+  .neues h3 { font-size: clamp(1.7rem, 2.7vw, 2.5rem); line-height: 1.05; } .neues p { color: var(--matt); }
+  .titel { margin: clamp(64px, 8vw, 112px) 0 20px; font-size: clamp(1.7rem, 2.7vw, 2.5rem); }
+  .lichter { font-size: 1rem; } .lichter th { text-align: left; font-weight: 400; } .lichter thead th { padding: 0 8px 16px; width: 11.5%; vertical-align: bottom; text-align: center; font: 700 1rem/1.15 var(--din); color: var(--matt); } .lichter thead th:first-child { width: auto; padding-left: 0; text-align: left; }
+  .lichter tbody th { padding: 18px 24px 18px 0; border-top: 1px solid #ffffff2b; font: 700 1.3rem/1.2 var(--din); } .lichter small { display: block; margin-top: 5px; max-width: 58ch; font: 400 1rem/1.45 system-ui, Roboto, sans-serif; color: var(--matt); } .lichter a { text-underline-offset: 4px; text-decoration-color: var(--gold); display: inline-block; padding: 4px 0; }
+  .lichter td, .lichter td:first-child { width: auto; padding: 18px 8px; border-top: 1px solid #ffffff2b; text-align: center; vertical-align: middle; hyphens: none; }
+  .lichter b, .lichter td span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .neu i { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #ffffff59; vertical-align: middle; } .neu .ja i { border-color: #fff; background: #fff; box-shadow: 0 0 20px 6px #f3c877b3; } .neu .offen i { border-style: dashed; border-color: var(--gold); }
+  .eigen th, .eigen td { background: #ffffff0f; } .lichter .eigen th { padding-left: 18px; font-size: 1.6rem; }
+  .legende { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 26px 0 14px; } .legende i { margin-right: 10px; }
+
   /* Aufnahme: wie ein Autobahnschild */
   .aufnahme { background: var(--schild); padding-inline: max(14px, 1.4vw); padding-block: max(14px, 1.4vw); }
   .schild { border: clamp(4px, .5vw, 7px) solid #fff; border-radius: clamp(20px, 2.6vw, 40px); padding: clamp(36px, 6vw, 96px) max(4vw, 14px); }
@@ -148,6 +162,12 @@
     .arten { grid-template-columns: minmax(0, 1fr); } .arten figure { height: 112vw; } .arten figcaption { padding-top: 70px; }
     .aufnahme .text { display: contents; } .geraet { order: 1; } .text > p:first-of-type ~ * { order: 2; } .schild .innen { gap: 24px; } .sucher { aspect-ratio: 1; } .kamera-an .sucher { height: 48svh; }
     .hand .zahlen { grid-template-columns: 1fr 1fr; } .geraet .knopf, .text > .knopf { width: 100%; }
+  }
+  @media (max-width: 860px) {
+    .neues { grid-template-columns: minmax(0, 1fr); }
+    .lichter, .lichter tbody { display: block; } .lichter thead { display: none; } .lichter tr { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 20px 0; border-top: 1px solid #ffffff2b; } .lichter tbody th { flex: 1 0 100%; padding: 0; border: 0; } .lichter td, .lichter td:first-child { padding: 0; border: 0; display: flex; align-items: center; gap: 9px; }
+    .lichter b { position: static; width: auto; height: auto; clip-path: none; font: 400 .95rem system-ui, Roboto, sans-serif; } .lichter .nein b { color: #a8a09d; } .neu td i { width: 14px; height: 14px; }
+    .lichter .eigen { padding: 20px 16px; border-radius: 12px; background: #ffffff14; } .eigen th, .eigen td { background: none; } .lichter .eigen th { padding: 0; }
   }
   @media (max-height: 520px) { .lebt, .lebt .buehne { height: auto; } .lebt .buehne { position: relative; } .karten { min-height: 0; height: 78svh; --h: 74svh; } .start h1 { font-size: min(7vw, 13svh); inset-block-start: 62px; } .zeit output { font-size: 2.2rem; } }
   @media (prefers-reduced-motion: reduce) { .knopf, .schritte li { transition: none !important; } }
@@ -237,6 +257,36 @@
   </div>
 </section>
 
+<section class="band neu" id="neu">
+  <div class="innen">
+    <div class="kopf"><h2>Was hier neu ist</h2><p>Langzeitfotos aus Videos gibt es schon, auch im Browser und aus der Hand. Für diese drei Dinge fand die Suche bis zum 31. Dezember 2026 aber kein Vorbild.</p></div>
+    <ol class="neues">
+      <li><h3>Alles auf einer Webseite</h3><p>Kamera, Bewegungssensor, Ausrichten und Foto stecken zusammen in einer Seite. Du musst nichts installieren und nichts hochladen.</p></li>
+      <li><h3>Der Sensor wird geprüft</h3><p>Zuerst richtet das Programm nach dem Bild aus. Nur wenn das nicht reicht, kommt der Sensor dran. Passt er nicht deutlich zum Video, wird er abgelehnt.</p></li>
+      <li><h3>Messungen für alle sichtbar</h3><p>Bekannte Bewegung, Gegenproben mit falschen Sensordaten und auch die Fehler sind aufgeschrieben. Bei den gefundenen Apps und Webseiten gab es so etwas nicht.</p></li>
+    </ol>
+    <h3 class="titel">Ähnliche Projekte im Vergleich</h3>
+    <table class="lichter">
+      <thead><tr><th scope="col">Projekt</th><th scope="col">Läuft als Webseite</th><th scope="col">Nutzt ein Video</th><th scope="col">Richtet Wackeln aus</th><th scope="col">Sensor hilft beim Ausrichten</th><th scope="col">Macht ein Langzeitfoto</th></tr></thead>
+      <tbody>
+        <tr class="eigen"><th scope="row">Dieses Projekt<small>Nimmt Video und Sensor auf der Webseite auf, richtet aus und berechnet das Foto.</small></th><td class="ja"><i></i><b>Webseite</b><span>: ja</span></td><td class="ja"><i></i><b>Video</b><span>: ja</span></td><td class="ja"><i></i><b>Ausrichten</b><span>: ja</span></td><td class="ja"><i></i><b>Sensor</b><span>: ja</span></td><td class="ja"><i></i><b>Foto</b><span>: ja</span></td></tr>
+        <tr><th scope="row"><a href="https://polyatic.com/video-to-long-exposure/" rel="noopener">Polyatic</a><small>Webseite mit vielen Bildarten. Das Handy muss beim Filmen still liegen.</small></th><td class="ja"><i></i><b>Webseite</b><span>: ja</span></td><td class="ja"><i></i><b>Video</b><span>: ja</span></td><td class="nein"><i></i><b>Ausrichten</b><span>: nein</span></td><td class="nein"><i></i><b>Sensor</b><span>: nein</span></td><td class="ja"><i></i><b>Foto</b><span>: ja</span></td></tr>
+        <tr><th scope="row"><a href="https://exposure.samismith.com/" rel="noopener">Long Exposure von Sami Smith</a><small>Webseite, die auch selbst filmt. Sie richtet die Bilder nicht aus.</small></th><td class="ja"><i></i><b>Webseite</b><span>: ja</span></td><td class="ja"><i></i><b>Video</b><span>: ja</span></td><td class="nein"><i></i><b>Ausrichten</b><span>: nein</span></td><td class="nein"><i></i><b>Sensor</b><span>: nein</span></td><td class="ja"><i></i><b>Foto</b><span>: ja</span></td></tr>
+        <tr><th scope="row"><a href="https://vayce.app/tools/long-exposure-from-video/" rel="noopener">Vayce</a><small>Webseite. Gegen Wackeln gibt es ein getrenntes Werkzeug, das nur verschiebt.</small></th><td class="ja"><i></i><b>Webseite</b><span>: ja</span></td><td class="ja"><i></i><b>Video</b><span>: ja</span></td><td class="nein"><i></i><b>Ausrichten</b><span>: nein</span></td><td class="nein"><i></i><b>Sensor</b><span>: nein</span></td><td class="ja"><i></i><b>Foto</b><span>: ja</span></td></tr>
+        <tr><th scope="row"><a href="https://timestack-app.github.io/" rel="noopener">Timestack</a><small>Webseite und App für Fotoserien. Fotos aus der Hand richtet sie bei einigen Bildarten aus.</small></th><td class="ja"><i></i><b>Webseite</b><span>: ja</span></td><td class="nein"><i></i><b>Video</b><span>: nein</span></td><td class="ja"><i></i><b>Ausrichten</b><span>: ja</span></td><td class="nein"><i></i><b>Sensor</b><span>: nein</span></td><td class="ja"><i></i><b>Foto</b><span>: ja</span></td></tr>
+        <tr><th scope="row"><a href="https://apps.apple.com/app/id6784974046" rel="noopener">MotionTrails</a><small>Von den gefundenen Apps die ähnlichste, für iPhone. Hält Spuren mit der Handybewegung fest, liefert aber ein Video.</small></th><td class="nein"><i></i><b>Webseite</b><span>: nein</span></td><td class="ja"><i></i><b>Video</b><span>: ja</span></td><td class="ja"><i></i><b>Ausrichten</b><span>: ja</span></td><td class="ja"><i></i><b>Sensor</b><span>: ja</span></td><td class="nein"><i></i><b>Foto</b><span>: nein</span></td></tr>
+        <tr><th scope="row"><a href="https://github.com/MrBitVN/Spectre_camera" rel="noopener">SpectreFlow</a><small>Offener Quelltext für Handys. In der Android-Fassung erkennt der Sensor nur, ob das Handy still steht.</small></th><td class="nein"><i></i><b>Webseite</b><span>: nein</span></td><td class="nein"><i></i><b>Video</b><span>: nein</span></td><td class="ja"><i></i><b>Ausrichten</b><span>: ja</span></td><td class="nein"><i></i><b>Sensor</b><span>: nein</span></td><td class="ja"><i></i><b>Foto</b><span>: ja</span></td></tr>
+        <tr><th scope="row"><a href="https://lux.camera/introducing-spectre/" rel="noopener">Spectre</a><small>iPhone-Kamera für Aufnahmen aus der Hand bis 9 Sekunden.</small></th><td class="nein"><i></i><b>Webseite</b><span>: nein</span></td><td class="nein"><i></i><b>Video</b><span>: nein</span></td><td class="ja"><i></i><b>Ausrichten</b><span>: ja</span></td><td class="offen"><i></i><b>Sensor</b><span>: nicht angegeben</span></td><td class="ja"><i></i><b>Foto</b><span>: ja</span></td></tr>
+        <tr><th scope="row"><a href="https://arxiv.org/abs/2308.01379" rel="noopener">Google, 2023</a><small>Forschung für eine Kamera-App. Füllt Lücken mit gelernter Bewegungsvorhersage.</small></th><td class="nein"><i></i><b>Webseite</b><span>: nein</span></td><td class="nein"><i></i><b>Video</b><span>: nein</span></td><td class="ja"><i></i><b>Ausrichten</b><span>: ja</span></td><td class="offen"><i></i><b>Sensor</b><span>: nicht angegeben</span></td><td class="ja"><i></i><b>Foto</b><span>: ja</span></td></tr>
+        <tr><th scope="row"><a href="https://doi.org/10.1109/ICCPHOT.2014.6831799" rel="noopener">A virtual tripod, 2014</a><small>Forschung von Ringaby und Forssén. Stapelt Bilder aus der Hand mit Sensorhilfe zu einem rauscharmen Foto. Um Lichtspuren geht es nicht.</small></th><td class="nein"><i></i><b>Webseite</b><span>: nein</span></td><td class="ja"><i></i><b>Video</b><span>: ja</span></td><td class="ja"><i></i><b>Ausrichten</b><span>: ja</span></td><td class="ja"><i></i><b>Sensor</b><span>: ja</span></td><td class="ja"><i></i><b>Foto</b><span>: ja</span></td></tr>
+        <tr><th scope="row"><a href="https://github.com/gyroflow/gyroflow" rel="noopener">Gyroflow</a><small>Programm, das Videos mit dem Bewegungssensor beruhigt. Es macht keine Langzeitfotos.</small></th><td class="nein"><i></i><b>Webseite</b><span>: nein</span></td><td class="ja"><i></i><b>Video</b><span>: ja</span></td><td class="ja"><i></i><b>Ausrichten</b><span>: ja</span></td><td class="ja"><i></i><b>Sensor</b><span>: ja</span></td><td class="nein"><i></i><b>Foto</b><span>: nein</span></td></tr>
+      </tbody>
+    </table>
+    <p class="klein legende"><span class="ja"><i></i>ja</span><span class="nein"><i></i>nein</span><span class="offen"><i></i>nicht angegeben</span></p>
+    <p class="klein">Grundlage sind die Beschreibungen der Anbieter, bei zwei Projekten auch der Quelltext. Selbst ausprobiert wurden sie noch nicht. Dass nichts Gleiches gefunden wurde, ist kein Beweis, dass es das nicht gibt.</p>
+  </div>
+</section>
+
 <section class="aufnahme" id="aufnehmen">
   <div class="schild"><div class="innen">
     <div class="text">
@@ -299,7 +349,7 @@
 </section>
 </main>
 <footer class="band"><div class="innen">
-  <p>Ein Projekt für Jugend forscht 2027.</p>
+  <p>Ein Projekt für Jugend forscht 2027. <a href="#neu">Was neu ist</a></p>
   <p>Programm und Seite sind mit Unterstützung von KI (Claude) entstanden.</p>
 </div></footer>
 <script>

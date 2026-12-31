@@ -1,6 +1,6 @@
 // Merkt sich die Seite, damit sie auch ohne Internet startet. Pfade sind relativ,
 // dadurch funktioniert sie auch in einem Unterordner.
-const LAGER = 'langzeitfoto-6';
+const LAGER = 'langzeitfoto-7';
 const DATEIEN = ['./', 'langzeit.js', 'manifest.webmanifest', 'bilder/mond_einzelbild.webp', 'bilder/mond_langzeit.webp', 'bilder/icon_192.png',
   'bilder/art_foto.webp', 'bilder/art_zeit.webp', 'bilder/sensor_mit.webp', 'bilder/sensor_ohne.webp',
   ...Array.from({ length: 25 }, (_, i) => `bilder/spur_${String(i).padStart(2, '0')}.webp`),
