@@ -18,8 +18,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: App-Version für dieses Deployment setzen
+        run: sed -i "s/__BUILD_VERSION__/${GITHUB_SHA}/g" webseite/sw.js
       - name: Dateien, Pfade und JavaScript prüfen
         run: python3 pruefung/pruefe_seite.py webseite
+      - name: Browserprüfung vorbereiten
+        run: python3 -m pip install -r pruefung/requirements.txt
+      - name: Aufnahme und App-Updates im Browser prüfen
+        run: python3 pruefung/test_pwa.py
       - name: Seite für GitHub Pages packen
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5

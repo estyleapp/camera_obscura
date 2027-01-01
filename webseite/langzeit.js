@@ -474,14 +474,24 @@ const Langzeit = (() => {
   // ---------- Alles zusammen
   /** video: Datei oder Blob, daten: Inhalt der Sensordatei oder null, melde(Text, Anteil 0 bis 1) */
   async function rechne(video, daten, melde = () => {}) {
-    const graue = [], zeiten = [], schwarz = []; let b, h, B, H, stift, dauer = 0, zuviel = false;
+    const graue = [], zeiten = [], schwarz = [];
+    let b, h, B, H, stift, dauer = 0, bildnummer = -1, letzteZeit = -1, schritt = 1, ausgeduennt = false;
     await spiele(video, (v, ms) => {
       if (!stift) {
         [b, h] = masse(v, MESSGROESSE); [B, H] = masse(v, AUSGABE); dauer = Number.isFinite(v.duration) ? v.duration * 1000 : 15000;
         const l = document.createElement('canvas'); l.width = b; l.height = h; stift = l.getContext('2d', { willReadFrequently: true });
       }
-      if (zeiten.length && ms <= zeiten[zeiten.length - 1]) return;
-      if (graue.length >= MAX_BILDER) { zuviel = true; return; }
+      if (ms <= letzteZeit) return;
+      letzteZeit = ms; bildnummer++;
+      if (bildnummer % schritt) return;
+      if (graue.length >= MAX_BILDER) {
+        for (const liste of [graue, zeiten, schwarz]) {
+          for (let i = 0; i < liste.length / 2; i++) liste[i] = liste[i * 2];
+          liste.length = Math.ceil(liste.length / 2);
+        }
+        schritt *= 2; ausgeduennt = true;
+        if (bildnummer % schritt) return;
+      }
       stift.drawImage(v, 0, 0, b, h);
       const p = stift.getImageData(0, 0, b, h).data, g = new Uint8Array(b * h), st = [0, 1, 2].map(() => new Uint32Array(256));
       for (let i = 0, k = 0; k < g.length; i += 4, k++) { const r = p[i], gr = p[i + 1], bl = p[i + 2]; g[k] = r > gr ? (r > bl ? r : bl) : (gr > bl ? gr : bl); if (!(k & 15)) { st[0][r]++; st[1][gr]++; st[2][bl]++; } }
@@ -504,7 +514,7 @@ const Langzeit = (() => {
       const bild = new Bild(rechner.hole(), B, H); bild.benutzt = benutzt; return bild;
     }
     const bild = await stapele(plan.matrizen, 0.65, 1);
-    return { bild, gesamt: zeiten.length, zeiten, plan, masse: [b, h], gekuerzt: zuviel, ohneAusrichten: () => stapele(zeiten.map(() => EINS), 0, 1) };
+    return { bild, gesamt: zeiten.length, zeiten, plan, masse: [b, h], ausgeduennt, ohneAusrichten: () => stapele(zeiten.map(() => EINS), 0, 1) };
   }
   return { rechne, plane, Sensor };
 })();

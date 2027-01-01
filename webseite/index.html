@@ -132,7 +132,7 @@
     background: linear-gradient(var(--e)) 0 0 / var(--l), linear-gradient(var(--e)) 0 0 / var(--s), linear-gradient(var(--e)) 100% 0 / var(--l), linear-gradient(var(--e)) 100% 0 / var(--s), linear-gradient(var(--e)) 0 100% / var(--l), linear-gradient(var(--e)) 0 100% / var(--s), linear-gradient(var(--e)) 100% 100% / var(--l), linear-gradient(var(--e)) 100% 100% / var(--s); }
   #bild { display: none; width: 100%; height: 100%; object-fit: contain; } .kamera-an #bild { display: block; } .kamera-an .sucher > img { display: none; } .kamera-an .sucher { aspect-ratio: auto; height: min(62svh, 620px); scroll-margin: 14px; }
   #zaehler { position: absolute; inset: 0; display: grid; place-items: center; font: 700 clamp(8rem, 24vw, 13rem)/1 var(--din); text-shadow: 0 0 50px #000; }
-  #laufzeit { position: absolute; z-index: 1; inset: auto 0 0; height: 8px; background: var(--spur); transform: scaleX(0); transform-origin: left; } .laeuft-15 #laufzeit { animation: laufzeit 15s linear both; } @keyframes laufzeit { to { transform: scaleX(1); } }
+  #laufzeit { position: absolute; z-index: 1; inset: auto 0 0; height: 8px; background: var(--spur); transform: scaleX(0); transform-origin: left; } .laeuft-begrenzt #laufzeit { animation: laufzeit var(--aufnahmedauer) linear both; } @keyframes laufzeit { to { transform: scaleX(1); } }
   #status { min-height: 3.1em; } .knoepfe { display: grid; gap: 10px; } #fertig { display: grid; gap: 10px; }
   #start, #aufnahme { min-height: 64px; font-size: 1.3rem; background: var(--rot); border-color: var(--rot); color: #fff; } #start:hover, #aufnahme:hover { background: #c81a12; }
   #start::before, #aufnahme::before { content: ""; width: 16px; height: 16px; margin-right: 12px; border-radius: 50%; background: #fff; }
@@ -294,7 +294,7 @@
       <p>Dein Handy nimmt Video und Bewegungssensor gleichzeitig auf und rechnet daraus gleich ein Foto. Am besten klappt es mit Chrome auf Android.</p>
       <ol>
         <li><h3>Motiv suchen</h3><p>Etwas soll sich bewegen: Autos, Wasser oder Menschen. Etwas Festes sollte auch im Bild sein.</p></li>
-        <li><h3>15 Sekunden filmen</h3><p>Die Hinweise unter dem Kamerabild sagen dir, ob es ruhig genug ist.</p></li>
+        <li><h3>Filmen</h3><p>Wähle die Aufnahmedauer. Die Hinweise unter dem Kamerabild sagen dir, ob es ruhig genug ist.</p></li>
         <li><h3>Foto berechnen</h3><p>Das Video läuft zweimal durch, danach siehst du das Ergebnis.</p></li>
       </ol>
       <p><strong>Deine Aufnahme bleibt auf deinem Gerät.</strong> Auch das Foto entsteht dort. Diese Seite lädt nichts hoch.</p>
@@ -308,6 +308,10 @@
     <div class="geraet">
       <div class="sucher"><img src="bilder/spur_24.webp" width="478" height="846" loading="lazy" alt=""><video id="bild" autoplay playsinline muted aria-label="Kamerabild"></video><div id="zaehler" aria-hidden="true" hidden></div><div id="laufzeit"></div></div>
       <div id="status" role="status">Der Browser fragt gleich, ob er die Kamera benutzen darf.</div>
+      <div id="update-hinweis" class="versuch" role="status" hidden>
+        <span>Eine neue Version ist bereit. Speichere zuerst deine Aufnahme und dein Foto; beim Aktualisieren gehen ungesicherte Daten verloren.</span>
+        <button class="knopf leise" id="update">Jetzt aktualisieren</button>
+      </div>
       <div class="wackeln" id="wackeln" hidden><span id="wackeltext"></span><div><i id="wackelbalken"></i></div><span id="hinweis"></span></div>
       <div class="labor" id="labor" hidden>
         <progress id="fortschritt" max="1" value="0" aria-label="Fortschritt"></progress>
@@ -337,7 +341,17 @@
         <label for="haltung">So halte ich das Handy
           <select id="haltung"><option value="freihand">Freihändig</option><option value="angelehnt">Angelehnt oder aufgelegt</option><option value="stativ">Auf dem Stativ</option></select>
         </label>
-        <label class="haken"><input type="checkbox" id="automatik" checked>Nach 3 Sekunden starten und nach 15 Sekunden stoppen</label>
+        <label for="aufnahmedauer">Aufnahmedauer
+          <select id="aufnahmedauer">
+            <option value="15">15 Sekunden</option>
+            <option value="30">30 Sekunden</option>
+            <option value="60">1 Minute</option>
+            <option value="120">2 Minuten</option>
+            <option value="0">Bis ich Stopp drücke</option>
+          </select>
+        </label>
+        <label class="haken"><input type="checkbox" id="automatik" checked>Nach 3 Sekunden starten</label>
+        <p>Lange Videos benötigen viel Speicher. Für das Foto werden bei langen Videos weniger Bilder über die gesamte Aufnahme verteilt verwendet.</p>
       </div>
       <details id="technik" hidden>
         <summary>Einstellungen und technische Werte</summary>
@@ -531,11 +545,16 @@ function beurteile(werte, kraft, dauerMs, s) {
   if (!werte.length) return ['Achtung: Ohne Sensorwerte hilft der Bewegungssensor nachts nicht.'];
   const v = verwischung(wackeln(werte), s);
   if (v > 3) rat.push(`Die Einzelbilder sind um etwa ${Math.round(v)} Pixel verwischt.`);
-  let x = 0, y = 0; const wege = [[0, 0]];
-  for (let i = 1; i < werte.length; i++) { const dt = (werte[i][0] - werte[i - 1][0]) / 1000; x += werte[i][1] * dt; y += werte[i][2] * dt; wege.push([x, y]); }
-  const weit = k => Math.max(...wege.map(p => p[k])) - Math.min(...wege.map(p => p[k]));
-  if (Math.max(weit(0), weit(1)) > 15) rat.push(`Du hast das Handy um ${Math.round(Math.max(weit(0), weit(1)))} Grad gedreht. Am Rand fehlt dann ein Teil des Bildes.`);
-  if (Math.max(...werte.slice(1).map((m, i) => m[0] - werte[i][0])) > 150) rat.push('Der Bewegungssensor hatte Aussetzer.');
+  let x = 0, y = 0, minX = 0, maxX = 0, minY = 0, maxY = 0, groessteLuecke = 0;
+  for (let i = 1; i < werte.length; i++) {
+    const luecke = werte[i][0] - werte[i - 1][0], dt = luecke / 1000;
+    x += werte[i][1] * dt; y += werte[i][2] * dt;
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    groessteLuecke = Math.max(groessteLuecke, luecke);
+  }
+  const drehung = Math.max(maxX - minX, maxY - minY);
+  if (drehung > 15) rat.push(`Du hast das Handy um ${Math.round(drehung)} Grad gedreht. Am Rand fehlt dann ein Teil des Bildes.`);
+  if (groessteLuecke > 150) rat.push('Der Bewegungssensor hatte Aussetzer.');
   if (!kraft.length) rat.push('Die Schwerkraft wurde nicht aufgezeichnet.');
   if (dauerMs < 5000) rat.push('Die Aufnahme ist sehr kurz. Besser sind 15 Sekunden.');
   return rat;
@@ -619,22 +638,22 @@ async function sperre() {
 }
 
 // ---------- Aufnahme
-const VORLAUF = 3, DAUER = 15;
+const VORLAUF = 3;
 const zaehle = n => { $('zaehler').hidden = !n; $('zaehler').textContent = n || ''; };
 let countdown, stopper;
-function sperreAuswahl(ja) { $('haltung').disabled = $('automatik').disabled = ja; }
+function sperreAuswahl(ja) { $('haltung').disabled = $('automatik').disabled = $('aufnahmedauer').disabled = ja; }
 function brichAb() {
   clearInterval(countdown); countdown = undefined; sperreAuswahl(false); zaehle(0);
   $('aufnahme').textContent = 'Aufnahme starten'; sage('Abgebrochen.');
 }
 // Das Antippen verwackelt das Handy. Darum startet die Aufnahme erst nach einer kurzen Pause.
 function loeseAus() {
-  if (rekorder) return rekorder.state === 'recording' && rekorder.stop();
+  if (rekorder) return stoppeAufnahme();
   if (countdown) return brichAb();
   sperreAuswahl(true);
   if (!$('automatik').checked) return starteAufnahme();
   let rest = VORLAUF;
-  $('fertig').hidden = $('labor').hidden = true; document.body.classList.remove('foto-da'); $('aufnahme').textContent = 'Abbrechen'; sage(`Start in ${rest} …`); zaehle(rest);
+  $('aufnahme').textContent = 'Abbrechen'; sage(`Start in ${rest} …`); zaehle(rest);
   document.querySelector('.sucher').scrollIntoView({ block: 'nearest' });
   countdown = setInterval(() => {
     if (--rest) { zaehle(rest); return sage(`Start in ${rest} …`); }
@@ -643,21 +662,35 @@ function loeseAus() {
     starteAufnahme();
   }, 1000);
 }
+function stoppeAufnahme() {
+  if (rekorder?.state !== 'recording') return;
+  $('aufnahme').disabled = true;
+  rekorder.stop();
+}
 function starteAufnahme() {
-  const haltung = $('haltung').value;
+  const haltung = $('haltung').value, dauer = Number($('aufnahmedauer').value);
   const typ = ['video/mp4;codecs=avc1.640028', 'video/webm;codecs=h264', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
-  const teile = []; let beginn = null;
+  const teile = []; let beginn = null, fehler;
   messwerte = []; kraftwerte = [];
-  rekorder = new MediaRecorder(strom, { mimeType: typ, videoBitsPerSecond: 25_000_000 });
+  try {
+    rekorder = new MediaRecorder(strom, { ...(typ ? { mimeType: typ } : {}), videoBitsPerSecond: 25_000_000 });
+  } catch (e) {
+    rekorder = null; sperreAuswahl(false); $('aufnahme').textContent = 'Aufnahme starten';
+    sage('Die Aufnahme konnte nicht gestartet werden: ' + e.message); return;
+  }
   rekorder.onstart = () => {
     beginn = performance.now();
-    document.body.classList.toggle('laeuft-15', $('automatik').checked);
-    if ($('automatik').checked) stopper = setTimeout(() => rekorder?.state === 'recording' && rekorder.stop(), DAUER * 1000);
+    document.body.style.setProperty('--aufnahmedauer', `${dauer}s`);
+    document.body.classList.toggle('laeuft-begrenzt', dauer > 0);
+    if (dauer > 0) stopper = setTimeout(stoppeAufnahme, dauer * 1000);
   };
   rekorder.ondataavailable = e => { if (e.data.size) teile.push(e.data); };
-  rekorder.onerror = e => sage('Fehler bei der Aufnahme: ' + e.error?.message);
+  rekorder.onerror = e => { fehler = e.error?.message || 'Unbekannter Aufnahmefehler'; sage('Fehler bei der Aufnahme: ' + fehler); };
   rekorder.onstop = () => {
-    clearTimeout(stopper); sperreAuswahl(false); document.body.classList.remove('laeuft-15');
+    clearTimeout(stopper); sperreAuswahl(false); document.body.classList.remove('laeuft-begrenzt');
+    const mime = rekorder.mimeType || typ || 'video/webm';
+    rekorder = null; $('aufnahme').disabled = false; $('aufnahme').textContent = 'Aufnahme starten'; $('aufnahme').classList.remove('laeuft');
+    if (!teile.length || beginn === null) { sage('Die Aufnahme enthält kein Video.' + (fehler ? ' ' + fehler : '')); return; }
     const d = new Date(), z = n => String(n).padStart(2, '0');
     const name = `aufnahme_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}_${haltung}`;
     const s = spur.getSettings();
@@ -665,13 +698,14 @@ function starteAufnahme() {
       gyro: messwerte.map(([t, ...w]) => [t + uhr, ...w]), uhr_ms: messwerte.length ? uhr : null,
       beschleunigung: kraftwerte.map(([t, ...w]) => [t + uhrKraft, ...w]), einheit_beschleunigung: 'm/s², mit Schwerkraft',
       einstellungen: s, faehigkeiten: spur.getCapabilities?.() ?? {}, ausrichtung: screen.orientation?.type, browser: navigator.userAgent };
-    ergebnis = { name, endung: typ.includes('mp4') ? 'mp4' : 'webm', video: new Blob(teile, { type: typ }), sensordaten,
+    ergebnis = { name, endung: mime.includes('mp4') ? 'mp4' : 'webm', video: new Blob(teile, { type: mime }), sensordaten,
       daten: new Blob([JSON.stringify(sensordaten)], { type: 'application/json' }) };
-    sage([`Fertig: ${(ergebnis.video.size / 1e6).toFixed(1)} MB Video, ${messwerte.length} Sensorwerte.`, ...beurteile(messwerte, kraftwerte, performance.now() - beginn, s)].join(' '));
-    rekorder = null;
-    $('fertig').hidden = false; $('aufnahme').textContent = 'Aufnahme starten'; $('aufnahme').classList.remove('laeuft');
+    sage([fehler ? `Aufnahme vorzeitig beendet: ${fehler}.` : 'Fertig:', `${(ergebnis.video.size / 1e6).toFixed(1)} MB Video, ${messwerte.length} Sensorwerte.`, ...beurteile(messwerte, kraftwerte, performance.now() - beginn, s)].join(' '));
+    $('fertig').hidden = false;
   };
-  rekorder.start(1000); document.body.classList.remove('foto-da');
+  try { rekorder.start(1000); }
+  catch (e) { rekorder = null; sperreAuswahl(false); $('aufnahme').textContent = 'Aufnahme starten'; sage('Die Aufnahme konnte nicht gestartet werden: ' + e.message); return; }
+  document.body.classList.remove('foto-da');
   $('fertig').hidden = $('labor').hidden = true; $('aufnahme').textContent = 'Aufnahme beenden'; $('aufnahme').classList.add('laeuft');
   sage('Aufnahme läuft …');
 }
@@ -686,7 +720,7 @@ async function berechne(video, daten, name) {
     foto = await Langzeit.rechne(video, daten, melde); bildMit = foto.bild; fotoName = name;
     $('hell').value = 0; $('vergleich').textContent = 'Ohne Ausrichten zeigen'; $('vergleich').hidden = foto.plan.verfahren === 'keins';
     $('ergebnis').hidden = false; document.body.classList.add('foto-da'); entwickle(); $('foto').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    sage(`${bildMit.benutzt} von ${foto.gesamt} Bildern zusammengerechnet. ${foto.plan.text}` + (foto.gekuerzt ? ' Das Video war sehr lang, benutzt wurde nur der Anfang.' : ''));
+    sage(`${bildMit.benutzt} von ${foto.gesamt} ausgewählten Bildern zusammengerechnet. ${foto.plan.text}` + (foto.ausgeduennt ? ' Bei diesem langen Video wurden Bilder über die ganze Aufnahme verteilt ausgewählt.' : ''));
   } catch (e) { $('labor').hidden = true; sage('Das Foto ließ sich nicht berechnen. ' + e.message); }
   sperreKnoepfe(false);
 }
@@ -752,7 +786,42 @@ $('vergleich').onclick = vergleiche;
 $('fotosichern').onclick = sichereFoto;
 // Senden geht nur, wenn die Seite vom eigenen Mac kommt (sensor/empfang.py).
 $('senden').hidden = location.hostname !== 'localhost';
-navigator.serviceWorker?.register('sw.js');
+if ('serviceWorker' in navigator) {
+  let registrierung, updateManuell = false, hatteController = !!navigator.serviceWorker.controller, letztePruefung = 0;
+  const sicher = () => !strom && !rekorder && !countdown && !ergebnis && !foto && !document.body.classList.contains('rechnet');
+  const bereit = () => {
+    if (!registrierung?.waiting) return;
+    if (sicher()) registrierung.waiting.postMessage({ type: 'SKIP_WAITING' });
+    else $('update-hinweis').hidden = false;
+  };
+  const pruefeUpdate = () => {
+    if (!registrierung || !navigator.onLine || Date.now() - letztePruefung < 60_000) return;
+    letztePruefung = Date.now();
+    registrierung.update().catch(e => console.warn('Update-Prüfung fehlgeschlagen:', e));
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hatteController) { hatteController = true; return; }
+    if (updateManuell || sicher()) location.reload();
+    else $('update-hinweis').hidden = false;
+  });
+  $('update').onclick = () => {
+    if (!sicher() && !confirm('Beim Aktualisieren gehen nicht gespeicherte Aufnahmen und Fotos verloren. Jetzt aktualisieren?')) return;
+    updateManuell = true;
+    if (registrierung?.waiting) registrierung.waiting.postMessage({ type: 'SKIP_WAITING' });
+    else location.reload();
+  };
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => {
+    registrierung = r;
+    r.addEventListener('updatefound', () => {
+      const worker = r.installing;
+      worker?.addEventListener('statechange', () => { if (worker.state === 'installed' && navigator.serviceWorker.controller) bereit(); });
+    });
+    bereit(); pruefeUpdate();
+  }).catch(e => console.warn('Service Worker konnte nicht registriert werden:', e));
+  addEventListener('online', pruefeUpdate);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pruefeUpdate(); });
+  setInterval(pruefeUpdate, 60 * 60 * 1000);
+}
 // Chrome meldet, wenn sich die Seite als App einrichten lässt. Erst dann erscheint der Knopf.
 let einrichten;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); einrichten = e; $('einrichten').hidden = false; });
