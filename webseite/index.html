@@ -351,7 +351,7 @@
           </select>
         </label>
         <label class="haken"><input type="checkbox" id="automatik" checked>Nach 3 Sekunden starten</label>
-        <p>Lange Videos benötigen viel Speicher. Für das Foto werden bei langen Videos weniger Bilder über die gesamte Aufnahme verteilt verwendet.</p>
+        <p>Lange Videos benötigen viel Speicher: ungefähr 190 MB pro Minute. Für das Foto werden bei langen Videos weniger Bilder über die gesamte Aufnahme verteilt verwendet.</p>
       </div>
       <details id="technik" hidden>
         <summary>Einstellungen und technische Werte</summary>
@@ -466,7 +466,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const sage = text => { $('status').textContent = text; };
-let strom, spur, sensorArt = 'keiner', uhr = Infinity, messwerte = [], uhrKraft = Infinity, kraftwerte = [], rekorder, ergebnis, wachhalter;
+let strom, spur, sensorArt = 'keiner', uhr = Infinity, messwerte = [], uhrKraft = Infinity, kraftwerte = [], rekorder, ergebnis, wachhalter, kameraStartet = false;
 
 // ---------- Bewegungssensor: Drehrate in Grad/s um x (rechts), y (oben), z (aus dem Display)
 function merke(t, x, y, z) {
@@ -566,7 +566,9 @@ const TITEL = { exposureMode: 'Belichtung', focusMode: 'Fokus', whiteBalanceMode
 const MODUS = { exposureTime: 'exposureMode', iso: 'exposureMode', focusDistance: 'focusMode' };
 
 async function starteKamera() {
+  if (kameraStartet) return;
   if (!navigator.mediaDevices?.getUserMedia) return sage('Dieser Browser gibt die Kamera nicht frei. Öffne die Seite über https:// in Chrome.');
+  kameraStartet = true;
   try {
     starteSensor();
     strom = await navigator.mediaDevices.getUserMedia({ audio: false, video: {
@@ -585,7 +587,7 @@ async function starteKamera() {
   } catch (e) {
     const warum = { NotAllowedError: 'Der Zugriff wurde nicht erlaubt. Tippe auf das Symbol links neben der Adresse und erlaube die Kamera.', NotFoundError: 'Dieses Gerät hat keine Kamera. Öffne die Seite auf deinem Handy.', NotReadableError: 'Eine andere App benutzt die Kamera gerade.' };
     sage(warum[e.name] ?? 'Die Kamera startet nicht: ' + e.message);
-  }
+  } finally { kameraStartet = false; }
 }
 function zeigeFaehigkeiten() {
   const f = spur.getCapabilities?.() ?? {}, s = spur.getSettings();
@@ -665,11 +667,13 @@ function loeseAus() {
 function stoppeAufnahme() {
   if (rekorder?.state !== 'recording') return;
   $('aufnahme').disabled = true;
-  rekorder.stop();
+  try { rekorder.stop(); }
+  catch (e) { $('aufnahme').disabled = false; sage('Die Aufnahme konnte nicht beendet werden: ' + e.message); }
 }
 function starteAufnahme() {
   const haltung = $('haltung').value, dauer = Number($('aufnahmedauer').value);
-  const typ = ['video/mp4;codecs=avc1.640028', 'video/webm;codecs=h264', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  if (!window.MediaRecorder) { sperreAuswahl(false); $('aufnahme').textContent = 'Aufnahme starten'; sage('Dieser Browser unterstützt keine Videoaufnahme.'); return; }
+  const typ = ['video/mp4;codecs=avc1.640028', 'video/webm;codecs=h264', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported?.(t));
   const teile = []; let beginn = null, fehler;
   messwerte = []; kraftwerte = [];
   try {
@@ -690,7 +694,7 @@ function starteAufnahme() {
     clearTimeout(stopper); sperreAuswahl(false); document.body.classList.remove('laeuft-begrenzt');
     const mime = rekorder.mimeType || typ || 'video/webm';
     rekorder = null; $('aufnahme').disabled = false; $('aufnahme').textContent = 'Aufnahme starten'; $('aufnahme').classList.remove('laeuft');
-    if (!teile.length || beginn === null) { sage('Die Aufnahme enthält kein Video.' + (fehler ? ' ' + fehler : '')); return; }
+    if (!teile.length || beginn === null) { if (ergebnis) $('fertig').hidden = false; sage('Die Aufnahme enthält kein Video.' + (fehler ? ' ' + fehler : '')); return; }
     const d = new Date(), z = n => String(n).padStart(2, '0');
     const name = `aufnahme_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}_${haltung}`;
     const s = spur.getSettings();
@@ -788,7 +792,7 @@ $('fotosichern').onclick = sichereFoto;
 $('senden').hidden = location.hostname !== 'localhost';
 if ('serviceWorker' in navigator) {
   let registrierung, updateManuell = false, hatteController = !!navigator.serviceWorker.controller, letztePruefung = 0;
-  const sicher = () => !strom && !rekorder && !countdown && !ergebnis && !foto && !document.body.classList.contains('rechnet');
+  const sicher = () => !kameraStartet && !strom && !rekorder && !countdown && !ergebnis && !foto && !document.body.classList.contains('rechnet');
   const bereit = () => {
     if (!registrierung?.waiting) return;
     if (sicher()) registrierung.waiting.postMessage({ type: 'SKIP_WAITING' });

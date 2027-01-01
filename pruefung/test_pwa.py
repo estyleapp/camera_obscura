@@ -4,6 +4,7 @@ import functools
 import http.server
 import os
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import threading
@@ -51,12 +52,19 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
 
 class PwaTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch(executable_path=CHROME, headless=True, args=["--no-sandbox"])
+        cls.browser = cls.playwright.chromium.launch(
+            executable_path=CHROME, headless=True,
+            args=["--no-sandbox", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+        )
 
     @classmethod
     def tearDownClass(cls):
@@ -68,7 +76,7 @@ class PwaTests(unittest.TestCase):
         self.site = Path(self.tmp.name) / "site"
         shutil.copytree(ROOT / "webseite", self.site)
         self.worker = self.site / "sw.js"
-        self.worker.write_text(self.worker.read_text().replace("__BUILD_VERSION__", "test-version-1"))
+        self.worker.write_text(re.sub(r"const VERSION = '[^']+';", "const VERSION = 'test-version-1';", self.worker.read_text()))
         handler = functools.partial(QuietHandler, directory=self.tmp.name)
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -126,6 +134,18 @@ class PwaTests(unittest.TestCase):
         self.page.click("#aufnahme")
         expect(self.page.locator("#status")).to_contain_text("Testfehler")
         self.assertFalse(self.page.locator("#aufnahmedauer").is_disabled())
+        self.page.evaluate("window.failRecorder = false; document.getElementById('automatik').checked = true")
+        self.page.select_option("#aufnahmedauer", "30")
+        self.page.click("#aufnahme")
+        expect(self.page.locator("#aufnahme")).to_have_text("Abbrechen")
+        self.page.wait_for_function("rekorder?.state === 'recording'", timeout=6000)
+        self.assertEqual(self.page.evaluate("testTimers()"), [30000])
+        self.page.click("#aufnahme")
+        expect(self.page.locator("#fertig")).to_be_visible()
+        self.assertTrue(self.page.evaluate("""() => {
+          const werte = Array.from({length: 160000}, (_, i) => [i * 20, 1, 0, 0]);
+          return beurteile(werte, [], 3200000, {}).length > 0;
+        }"""))
 
     def test_long_video_samples_the_whole_recording(self):
         result = self.page.evaluate("""async () => {
@@ -151,6 +171,26 @@ class PwaTests(unittest.TestCase):
         self.assertEqual(times[-1], 1300 * 33)
         self.assertTrue(all(b - a == 4 * 33 for a, b in zip(times, times[1:])))
         self.assertEqual(result["benutzt"], len(times))
+
+    def test_real_browser_recording(self):
+        context = self.browser.new_context()
+        try:
+            page = context.new_page()
+            page.goto(f"http://127.0.0.1:{self.server.server_port}/site/")
+            page.click("#start")
+            expect(page.locator("#aufnahme")).to_be_enabled(timeout=15000)
+            page.uncheck("#automatik")
+            page.select_option("#aufnahmedauer", "0")
+            page.click("#aufnahme")
+            expect(page.locator("#aufnahme")).to_have_text("Aufnahme beenden")
+            page.wait_for_timeout(1200)
+            page.click("#aufnahme")
+            expect(page.locator("#fertig")).to_be_visible(timeout=15000)
+            video = page.evaluate("({size: ergebnis.video.size, type: ergebnis.video.type})")
+            self.assertGreater(video["size"], 0)
+            self.assertTrue(video["type"].startswith("video/"))
+        finally:
+            context.close()
 
     def test_update_preserves_recording_and_works_offline(self):
         self.prepare_recording()
@@ -180,6 +220,40 @@ class PwaTests(unittest.TestCase):
         self.context.set_offline(True)
         self.page.reload()
         expect(self.page.locator("h2").filter(has_text="Mach dein eigenes Langzeitfoto")).to_be_visible()
+
+    def test_update_waits_for_camera_permission(self):
+        self.page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => new Promise(() => {}); }")
+        self.page.click("#start")
+        self.page.wait_for_function("kameraStartet")
+        loads = int(self.page.evaluate("sessionStorage.loads"))
+        self.worker.write_text(self.worker.read_text().replace("test-version-1", "test-version-2"))
+        self.page.evaluate("navigator.serviceWorker.getRegistration().then(r => r.update())")
+        expect(self.page.locator("#update-hinweis")).to_be_visible(timeout=15000)
+        self.assertEqual(int(self.page.evaluate("sessionStorage.loads")), loads)
+
+    def test_existing_installed_app_can_upgrade(self):
+        self.worker.write_text("""
+          self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
+          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+        """)
+        context = self.browser.new_context()
+        try:
+            context.add_init_script(RECORDER)
+            page = context.new_page()
+            page.goto(f"http://127.0.0.1:{self.server.server_port}/site/")
+            page.evaluate("navigator.serviceWorker.ready")
+            page.reload()
+            page.wait_for_function("navigator.serviceWorker.controller")
+            loads = int(page.evaluate("sessionStorage.loads"))
+            current = (ROOT / "webseite" / "sw.js").read_text()
+            self.worker.write_text(re.sub(r"const VERSION = '[^']+';", "const VERSION = 'upgrade-test';", current))
+            page.evaluate("navigator.serviceWorker.getRegistration().then(r => r.update())")
+            page.wait_for_function("Number(sessionStorage.loads) > " + str(loads), timeout=15000)
+            context.set_offline(True)
+            page.reload()
+            expect(page.locator("#start")).to_be_visible()
+        finally:
+            context.close()
 
 
 if __name__ == "__main__":
